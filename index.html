@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiederholung: GeoGebra-Befehle zur Kurvendiskussion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--lila:#6557d2;--lila-dunkel:#4b3fb0;--lila-hell:#f3f1ff;--ink:#1c1c1f;--grau:#666;--linie:#e0e0e0;--ok:#00a383;--ok-hell:#e6f7f3;--warn:#e88a00;--warn-hell:#fff6e5;--bg:#f8f8fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select,input{font:inherit}
+button{cursor:pointer}
+</style>
+</head>
+<body>
+
+<style>
+header{height:56px;background:#fff;border-bottom:1px solid var(--linie);display:flex;align-items:center;gap:12px;padding:0 16px}
+.logo{width:30px;height:30px;flex:none}
+header h1{font-size:18px;font-weight:500;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .kurs{color:var(--grau);font-size:14px;margin-left:auto;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 56px)}
+#ggb-wrap{position:relative;background:#fff;border-right:1px solid var(--linie);overflow:hidden}
+#ggb-hinweis{position:absolute;inset:0;display:grid;place-items:center;color:var(--grau);text-align:center;padding:24px}
+aside{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#ggb-wrap{height:70vh;border-right:0;border-bottom:1px solid var(--linie)}header .kurs{display:none}}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="12" ry="9.5" fill="none" stroke="#666" stroke-width="2.2" transform="rotate(-20 15 15)"/><g fill="#99f" stroke="#333" stroke-width="1.2"><circle cx="5" cy="17" r="2.8"/><circle cx="12" cy="5.6" r="2.8"/><circle cx="25.5" cy="9" r="2.8"/><circle cx="24" cy="21" r="2.8"/><circle cx="11" cy="25" r="2.8"/></g></svg>
+  <h1 id="titel">Aufgabe</h1>
+  <span class="kurs" id="kurs"></span>
+</header>
+
+<main>
+  <div id="ggb-wrap">
+    <div id="ggb-element"></div>
+    <div id="ggb-hinweis">GeoGebra CAS-Rechner wird geladen …</div>
+  </div>
+
+  <aside>
+<style>
+.karte{background:#fff;border:1px solid var(--linie);border-radius:10px;padding:14px 16px}
+.karte h2{font-size:13px;font-weight:500;color:var(--grau);margin:0 0 8px}
+.aufgabe p{margin:0 0 8px}
+.formel{font-family:"Times New Roman",serif;font-style:italic;font-size:17px;white-space:nowrap}
+code{background:#eceaf9;border-radius:4px;padding:1px 5px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+</style>
+    <section class="karte aufgabe">
+      <h2>Aufgabe</h2>
+      <div id="aufgabentext"></div>
+    </section>
+
+<style>
+.schritte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.kopf{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;color:var(--ink);min-height:44px}
+.kopf:hover{background:var(--lila-hell)}
+.kopf:focus-visible{outline:2px solid var(--lila);outline-offset:1px}
+li.aktiv>.kopf{border-color:var(--lila);background:var(--lila-hell)}
+.punkt{width:22px;height:22px;border-radius:50%;border:2px solid #bbb;flex:none;display:grid;place-items:center;font-size:12px;color:#fff;transition:all .25s}
+li.fertig .punkt{background:var(--ok);border-color:var(--ok)}
+li.fertig .punkt::after{content:"✓";font-weight:700}
+li.fertig .stxt{color:var(--grau)}
+.koerper{padding:10px 10px 14px 42px;display:none}
+li.aktiv .koerper{display:block;animation:rein .2s ease-out}
+.koerper .tt{margin:0 0 10px}
+.feld{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.feld .lbl{font-size:14px;min-width:0}
+.feld input{width:78px;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;text-align:center}
+.feld select{min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;max-width:100%;background:#fff}
+.feld input:focus,.feld select:focus{outline:2px solid var(--lila);border-color:var(--lila)}
+.richtig{border-color:var(--ok)!important;background:var(--ok-hell)!important}
+.falsch{border-color:var(--warn)!important;background:var(--warn-hell)!important}
+.meldung{font-size:14px;margin-top:8px}
+.balken{height:6px;background:#eee;border-radius:3px;margin-top:12px;overflow:hidden}
+.balken div{height:100%;width:0;background:var(--ok);transition:width .4s}
+.zweit{min-height:40px;border:1px solid var(--lila);border-radius:20px;background:#fff;color:var(--lila);font-weight:500;padding:8px 14px}
+.zweit:hover{background:var(--lila-hell)}
+.zweit:focus-visible,.hilfe-btn:focus-visible{outline:3px solid #b9b1f0;outline-offset:2px}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+@keyframes rein{from{opacity:0;transform:translateY(4px)}}
+</style>
+    <section class="karte">
+      <h2>Teilaufgaben</h2>
+      <ul class="schritte" id="schritte"></ul>
+      <div class="balken"><div id="balken"></div></div>
+    </section>
+
+<style>
+.hilfe{border-color:var(--lila)}
+.hilfe-btn{width:100%;min-height:44px;border:0;border-radius:22px;background:var(--lila);color:#fff;font-weight:500;padding:10px 16px}
+.hilfe-btn:hover{background:var(--lila-dunkel)}
+#tipp{margin-top:12px}
+.blase{border-radius:10px;padding:12px 14px;margin-bottom:10px;animation:rein .25s ease-out}
+.blase.diag{background:var(--warn-hell);border-left:4px solid var(--warn)}
+.blase.tipp{background:var(--lila-hell);border-left:4px solid var(--lila)}
+.blase.loes{background:#fff;border:1px dashed var(--lila)}
+.blase b{display:block;font-size:12px;font-weight:500;color:var(--grau);margin-bottom:2px}
+.stufen{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--grau);margin:8px 0 10px}
+.stufen i{width:8px;height:8px;border-radius:50%;background:#ddd}
+.stufen i.an{background:var(--lila)}
+.ki{margin-top:14px;padding-top:12px;border-top:1px solid var(--linie);font-size:14px}
+.ki p{margin:0 0 8px}
+.ki .zweit{width:100%}
+#stand-txt{width:100%;height:150px;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid #bbb;border-radius:6px;padding:8px}
+#stand-msg{margin-top:6px;color:var(--grau)}
+.geschafft{background:var(--ok-hell);border:1px solid var(--ok);border-radius:10px;padding:12px 14px;display:none}
+.geschafft.an{display:block;animation:rein .3s ease-out}
+.fuss{font-size:12px;color:var(--grau);text-align:center}
+</style>
+    <section class="karte hilfe">
+      <h2>Hilfe</h2>
+      <button class="hilfe-btn" id="hilfe-btn">Ich komme nicht weiter</button>
+      <div id="tipp"></div>
+      <div class="ki">
+        <p>Sie haben eine Frage, auf die die Tipps keine Antwort geben? Dann fragen Sie den KI-Tutor im Kurs.</p>
+        <button class="zweit" id="stand-btn">Meinen Stand für den KI-Tutor kopieren</button>
+        <textarea id="stand-txt" readonly hidden aria-label="Ihr Stand zum Kopieren"></textarea>
+        <p id="stand-msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="geschafft" id="geschafft"><b>Geschafft!</b> Sie haben alle Teilaufgaben gelöst.</div>
+    <p class="fuss" id="fuss">Hilfen genutzt: 0</p>
+  </aside>
+</main>
+
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+<script>
+{
+/* =====================================================================
+   LEHRKRAFT-BEREICH – hier wird die Aufgabe festgelegt.
+   Feldtypen:  zahl  – Zahl oder Term (z. B. 117/16, √3/3, -0,5)
+               wahl  – Auswahlliste (optionen, soll = richtige Option)
+               paar  – Punkt (x | y)
+   Felder mit gleicher "gruppe" dürfen in beliebiger Reihenfolge stehen.
+   tol = erlaubte Abweichung (z. B. 0.051 bei "auf eine Nachkommastelle runden")
+   ===================================================================== */
+const AUFGABE = {
+  titel: "Wiederholung von GeoGebra-Befehlen zur Kurvendiskussion",
+  kurs: "Mathematik · Jgst. 13 · GeoGebra CAS",
+  app: "cas",
+  text: `<p>Wiederholen Sie die Befehle und Vorgehensweisen am Beispiel der Funktion f mit
+         <span class="formel">f(x) = x⁴ − 2x² + 7</span>.</p>
+         <p>Arbeiten Sie links im GeoGebra CAS-Rechner und tragen Sie Ihre Ergebnisse bei den Teilaufgaben ein.</p>`,
+  schritte: [
+    {
+      name: "a) Funktion definieren und plotten",
+      text: "Definieren Sie die Funktion im GeoGebra CAS-Rechner und plotten Sie den Graphen.",
+      felder: [],
+      ggb: g => g.funktionStimmt("f", [[2, 15], [-1, 6], [0, 7], [3, 70]]),
+      diagnose: g => g.existiert("f") && !g.funktionStimmt("f", [[2, 15], [-1, 6], [0, 7], [3, 70]])
+        ? "Es gibt eine Funktion f, aber ihr Term stimmt noch nicht mit x⁴ − 2x² + 7 überein. Prüfen Sie die Hochzahlen (x^4) und die Vorzeichen."
+        : (!g.existiert("f") ? "In GeoGebra ist noch keine Funktion mit dem Namen f definiert." : null),
+      hilfen: [
+        "Damit Sie in den weiteren Befehlen nur noch f schreiben müssen, sollte die Funktion einen Namen bekommen.",
+        "Tippen Sie in eine CAS-Zeile <code>f(x)=x^4-2x^2+7</code>. Hochzahlen schreiben Sie mit ^.",
+        "Lösungsschritt: Nach <code>f(x)=x^4-2x^2+7</code> erscheint der Graph, sobald Sie auf den Kreis links neben der Zeile tippen."
+      ]
+    },
+    {
+      name: "b) Nullstellen und y-Achsenabschnitt",
+      text: "Bestimmen Sie, falls vorhanden, die Nullstellen sowie die Koordinaten des Schnittpunkts mit der y-Achse.",
+      felder: [
+        { id: "b_ns", typ: "wahl", label: "Anzahl der Nullstellen:", optionen: ["bitte wählen", "keine", "eine", "zwei", "vier"], soll: "keine" },
+        { id: "b_sy", typ: "zahl", label: "S<sub>y</sub>(0 |", nach: ")", soll: 7 }
+      ],
+      diagnose: v => v.b_ns === "zwei" || v.b_ns === "vier"
+        ? "Haben Sie vielleicht die Extremstellen statt der Nullstellen bestimmt? Schauen Sie auf den Graphen: Berührt oder schneidet er die x-Achse?" : null,
+      hilfen: [
+        "Nullstellen sind die x-Werte mit f(x) = 0. Den Schnittpunkt mit der y-Achse erhalten Sie, wenn Sie x = 0 einsetzen.",
+        "Im CAS: <code>Nullstelle(f)</code> oder <code>Löse(f(x)=0)</code>, außerdem <code>f(0)</code>.",
+        "Lösungsschritt: Löse(f(x)=0) liefert die leere Menge, f hat also keine Nullstellen. f(0) = 7, also S<sub>y</sub>(0 | 7)."
+      ]
+    },
+    {
+      name: "c) Symmetrie",
+      text: "Untersuchen Sie den Graphen von f auf Symmetrie zur y-Achse.",
+      felder: [
+        { id: "c_sym", typ: "wahl", label: "Der Graph von f ist", optionen: ["bitte wählen", "achsensymmetrisch zur y-Achse", "punktsymmetrisch zum Ursprung", "weder noch"], soll: "achsensymmetrisch zur y-Achse" }
+      ],
+      diagnose: v => v.c_sym === "punktsymmetrisch zum Ursprung"
+        ? "Bei Punktsymmetrie müsste f(−x) = −f(x) gelten. Lassen Sie sich f(−x) anzeigen und vergleichen Sie." : null,
+      hilfen: [
+        "Achsensymmetrie zur y-Achse liegt vor, wenn f(−x) = f(x) für alle x gilt.",
+        "Im CAS: Lassen Sie sich <code>f(-x)</code> anzeigen oder geben Sie <code>Löse(f(x)=f(-x))</code> ein.",
+        "Lösungsschritt: Löse(f(x)=f(−x)) liefert eine allgemeingültige Aussage, der Graph ist also achsensymmetrisch zur y-Achse."
+      ]
+    },
+    {
+      name: "d) Grenzwert im Unendlichen",
+      text: "Berechnen Sie den Grenzwert von f im Unendlichen.",
+      felder: [
+        { id: "d_gw", typ: "wahl", label: "lim<sub>x→∞</sub> f(x) =", optionen: ["bitte wählen", "∞", "−∞", "0", "7"], soll: "∞" }
+      ],
+      diagnose: v => v.d_gw === "7" ? "7 ist der Funktionswert an der Stelle 0. Gefragt ist aber, was für sehr große x passiert." : null,
+      hilfen: [
+        "Für große x bestimmt der Summand mit der höchsten Potenz das Verhalten.",
+        "Im CAS: <code>Grenzwert(f,∞)</code>. Das Zeichen ∞ finden Sie auf der GeoGebra-Tastatur.",
+        "Lösungsschritt: Grenzwert(f,∞) = ∞. Wegen der Symmetrie gilt das auch für x → −∞."
+      ]
+    },
+    {
+      name: "e) Funktionswert 38031",
+      text: "Berechnen Sie die x-Werte, an denen f den Funktionswert 38031 annimmt.",
+      felder: [
+        { id: "e_x1", typ: "zahl", label: "x<sub>1</sub> =", soll: -14, gruppe: "e" },
+        { id: "e_x2", typ: "zahl", label: "x<sub>2</sub> =", soll: 14, gruppe: "e" }
+      ],
+      diagnose: (v, w) => (Math.abs(Math.abs(w.e_x1) - 14) < 1e-6) !== (Math.abs(Math.abs(w.e_x2) - 14) < 1e-6) || w.e_x1 === w.e_x2
+        ? "Ein Wert stimmt schon. Denken Sie an die Symmetrie des Graphen: Es gibt zwei x-Werte." : null,
+      hilfen: [
+        "Gesucht sind alle x mit f(x) = 38031.",
+        "Im CAS: <code>Löse(f(x)=38031)</code>.",
+        "Lösungsschritt: Die reellen Lösungen sind x<sub>1</sub> = −14 und x<sub>2</sub> = 14."
+      ]
+    },
+    {
+      name: "f) Extrempunkte",
+      text: "Bestimmen Sie die Koordinaten der Extrempunkte (i) direkt mit Befehlen, (ii) durch Antippen des Graphen, (iii) mithilfe der Ableitungen.",
+      felder: [
+        { id: "f_hop", typ: "paar", label: "Hochpunkt HOP", soll: [0, 7] },
+        { id: "f_t1", typ: "paar", label: "Tiefpunkt TIP<sub>1</sub>", soll: [-1, 6], gruppe: "tip" },
+        { id: "f_t2", typ: "paar", label: "Tiefpunkt TIP<sub>2</sub>", soll: [1, 6], gruppe: "tip" }
+      ],
+      diagnose: (v, w) => w.f_hop_y === 6 || w.f_t1_y === 7
+        ? "Hoch- und Tiefpunkte scheinen vertauscht. Prüfen Sie mit f″: Ist f″ an der Stelle positiv, liegt ein Tiefpunkt vor." : null,
+      hilfen: [
+        "Die notwendige Bedingung für Extremstellen ist f′(x) = 0, die hinreichende ein Vorzeichen von f″ ungleich 0.",
+        "Direkt: <code>Extremum(f)</code>. Über die Ableitungen: <code>Löse(f'(x)=0)</code>, dann <code>f''(-1)</code>, <code>f''(0)</code>, <code>f''(1)</code> und die Funktionswerte, z. B. <code>f(-1)</code>.",
+        "Lösungsschritt: f′(x) = 0 ergibt x = −1, 0, 1. f″(−1) = 8 > 0, f″(0) = −4 < 0, f″(1) = 8 > 0. Also TIP<sub>1</sub>(−1 | 6), HOP(0 | 7), TIP<sub>2</sub>(1 | 6)."
+      ]
+    },
+    {
+      name: "f) Wendepunkte",
+      text: "Bestimmen Sie die Koordinaten der Wendepunkte. Exakte Werte oder auf zwei Nachkommastellen gerundet.",
+      felder: [
+        { id: "f_w1", typ: "paar", label: "WP<sub>1</sub>", soll: [-Math.sqrt(3) / 3, 58 / 9], tol: 0.006, gruppe: "wp" },
+        { id: "f_w2", typ: "paar", label: "WP<sub>2</sub>", soll: [Math.sqrt(3) / 3, 58 / 9], tol: 0.006, gruppe: "wp" }
+      ],
+      diagnose: (v, w) => [w.f_w1_x, w.f_w2_x].some(x => Math.abs(Math.abs(x) - 0.6) < 0.01)
+        ? "Fast! 0,6 ist zu grob gerundet. Geben Sie den exakten Wert an (z. B. √3/3) oder runden Sie auf zwei Nachkommastellen." : null,
+      hilfen: [
+        "Wendestellen sind Nullstellen von f″ mit Vorzeichenwechsel bzw. f‴ ≠ 0. Durch Antippen lassen sich die Koordinaten hier nicht ablesen.",
+        "Direkt: <code>Wendepunkt(f)</code>. Über die Ableitungen: <code>Löse(f''(x)=0)</code>, danach <code>f'''(…)</code> und <code>f(…)</code>.",
+        "Lösungsschritt: x = ±√3/3, f‴ ist dort ungleich 0, f(±√3/3) = 58/9. Also WP<sub>1</sub>(−√3/3 | 58/9) und WP<sub>2</sub>(√3/3 | 58/9)."
+      ]
+    },
+    {
+      name: "g) Monotonie und Krümmung",
+      text: "Bestimmen Sie zum Graphen von f (i) das Monotonieverhalten und (ii) das Krümmungsverhalten.",
+      felder: [
+        { id: "g_mon", typ: "wahl", label: "G<sub>f</sub> ist streng monoton fallend für", optionen: ["bitte wählen", "x < −1 und 0 < x < 1", "−1 < x < 0 und x > 1", "x < 0", "−1 < x < 1"], soll: "x < −1 und 0 < x < 1" },
+        { id: "g_kr", typ: "wahl", label: "G<sub>f</sub> ist rechtsgekrümmt für", optionen: ["bitte wählen", "−√3/3 < x < √3/3", "x < −√3/3 und x > √3/3", "x < 0", "−1 < x < 1"], soll: "−√3/3 < x < √3/3" }
+      ],
+      diagnose: v => v.g_mon === "−1 < x < 0 und x > 1" ? "Dort ist f′(x) > 0, der Graph steigt also. Gefragt ist, wo er fällt."
+        : (v.g_kr === "x < −√3/3 und x > √3/3" ? "Dort ist f″(x) > 0, der Graph ist also linksgekrümmt." : null),
+      hilfen: [
+        "Das Monotonieverhalten hängt vom Vorzeichen von f′ ab, das Krümmungsverhalten vom Vorzeichen von f″.",
+        "Im CAS lassen sich Ungleichungen lösen: <code>Löse(f'(x)<0)</code> und <code>Löse(f''(x)<0)</code>.",
+        "Lösungsschritt: f′(x) < 0 für x < −1 und 0 < x < 1 (streng monoton fallend). f″(x) < 0 für −√3/3 < x < √3/3 (rechtsgekrümmt)."
+      ]
+    },
+    {
+      name: "h) Schnittpunkte von G<sub>f</sub> und G<sub>f′</sub>",
+      text: "Geben Sie die Koordinaten der Schnittpunkte des Graphen von f und des Graphen der Ableitungsfunktion an. Runden Sie auf eine Nachkommastelle.",
+      felder: [
+        { id: "h_s1", typ: "paar", label: "S<sub>1</sub>", soll: [1.5, 7.6], tol: 0.051, gruppe: "h" },
+        { id: "h_s2", typ: "paar", label: "S<sub>2</sub>", soll: [4.2, 269.7], tol: 0.051, gruppe: "h" }
+      ],
+      diagnose: (v, w) => [w.h_s1_y, w.h_s2_y].some(y => Math.abs(y - 7.6) > 1 && Math.abs(y - 269.7) > 1 && Math.abs(y - 6) < 3)
+        ? "Prüfen Sie, ob Sie wirklich f mit f′ geschnitten haben und nicht f mit einer anderen Funktion." : null,
+      hilfen: [
+        "Gesucht sind die x-Werte mit f(x) = f′(x) und die zugehörigen Funktionswerte.",
+        "Im CAS: <code>Schnittpunkt(f,f')</code> oder <code>NLöse(f(x)=f'(x))</code>, danach die Funktionswerte mit f(…).",
+        "Lösungsschritt: S<sub>1</sub>(1,5 | 7,6) und S<sub>2</sub>(4,2 | 269,7)."
+      ]
+    },
+    {
+      name: "i) Tangente in A(−0,5 | f(−0,5))",
+      text: "Geben Sie die Gleichung der Tangente an den Graphen von f im Punkt A(−0,5 | f(−0,5)) an. Die Erklärung der Rechenschritte geben Sie in der KI-Aufgabe im Kurs ab.",
+      felder: [
+        { id: "i_m", typ: "zahl", label: "y =", soll: 1.5, nach: "· x +" },
+        { id: "i_t", typ: "zahl", label: "", soll: 117 / 16, tol: 0.006 }
+      ],
+      diagnose: (v, w) => Math.abs(w.i_m + 1.5) < 1e-6 ? "Prüfen Sie das Vorzeichen der Steigung: Berechnen Sie f′(−0,5) noch einmal."
+        : (Math.abs(w.i_t - 6.5625) < 0.01 ? "6,5625 ist f(−0,5), also die y-Koordinate von A. Der y-Achsenabschnitt t der Tangente ist etwas anderes." : null),
+      hilfen: [
+        "Die Steigung der Tangente ist die Ableitung an der Stelle −0,5. Den y-Achsenabschnitt erhalten Sie, wenn Sie A in y = m · x + t einsetzen.",
+        "Im CAS: <code>Tangente(-0.5,f)</code>. Oder schrittweise: <code>f'(-0.5)</code> und <code>f(-0.5)</code>, danach mit Löse nach t auflösen.",
+        "Lösungsschritt: m = f′(−0,5) = 1,5 und f(−0,5) = 105/16, also t = 117/16. Die Tangente ist y = 3/2 · x + 117/16."
+      ]
+    },
+    {
+      name: "j)* Tangenten durch P(4 | 4)",
+      text: "Im Intervall [0; 1] gibt es zwei Punkte auf G<sub>f</sub>, deren Tangenten an den Graphen durch den Punkt P(4 | 4) verlaufen. Bestimmen Sie die Koordinaten dieser beiden Punkte, runden Sie auf eine Nachkommastelle.",
+      felder: [
+        { id: "j_p1", typ: "paar", label: "P<sub>1</sub>", soll: [0.2, 6.9], tol: 0.051, gruppe: "j" },
+        { id: "j_p2", typ: "paar", label: "P<sub>2</sub>", soll: [0.9, 6.0], tol: 0.051, gruppe: "j" }
+      ],
+      diagnose: (v, w) => [w.j_p1_x, w.j_p2_x].some(x => x < 0 || x > 1)
+        ? "Die Gleichung hat vier Lösungen, aber nur zwei liegen im Intervall [0; 1]. Prüfen Sie Ihre x-Werte." : null,
+      hilfen: [
+        "Stellen Sie die Tangente an einer allgemeinen Stelle a auf und fordern Sie, dass P(4 | 4) auf ihr liegt.",
+        "Im CAS: <code>t(x)=Tangente(a,f)</code> liefert die Tangente in Abhängigkeit von a. Danach <code>NLöse(t(4)=4, a)</code>.",
+        "Lösungsschritt: Es ergeben sich vier Lösungen für a, im Intervall [0; 1] liegen a ≈ 0,2 und a ≈ 0,9. Also P<sub>1</sub>(0,2 | 6,9) und P<sub>2</sub>(0,9 | 6,0)."
+      ]
+    }
+  ]
+};
+/* ===================== ENDE LEHRKRAFT-BEREICH ===================== */
+
+const $ = id => document.getElementById(id);
+const S = AUFGABE.schritte;
+let api = null, beschaeftigt = false, aktiv = 0, hilfenGenutzt = 0;
+const erledigt = S.map(() => false), versucht = S.map(() => false), stufe = S.map(() => 0);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+$("titel").textContent = AUFGABE.titel;
+$("kurs").textContent = AUFGABE.kurs;
+$("aufgabentext").innerHTML = AUFGABE.text;
+
+/* ---------- Zahlen und Terme lesen: 117/16, -0,5, √3/3, sqrt(3)/3, 1/√3, π ---------- */
+function wert(s) {
+  s = String(s || "").trim().toLowerCase().replace(/,/g, ".").replace(/[−–]/g, "-").replace(/[·×]/g, "*")
+    .replace(/sqrt|wurzel/g, "√").replace(/pi|π/g, "π").replace(/\s+/g, "");
+  if (!s) return NaN;
+  let i = 0;
+  const peek = () => s[i];
+  function ausdruck() { let v = term(); while (peek() === "+" || peek() === "-") { const o = s[i++]; const r = term(); v = o === "+" ? v + r : v - r; } return v; }
+  function term() {
+    let v = potenz();
+    for (;;) {
+      if (peek() === "*" || peek() === "/") { const o = s[i++]; const r = potenz(); v = o === "*" ? v * r : v / r; }
+      else if (peek() === "√" || peek() === "(" || peek() === "π") v *= potenz();   // 2√3
+      else return v;
+    }
+  }
+  function potenz() { let b = vorz(); if (peek() === "^") { i++; return Math.pow(b, vorz()); } return b; }
+  function vorz() { if (peek() === "-") { i++; return -vorz(); } if (peek() === "+") { i++; return vorz(); } return atom(); }
+  function atom() {
+    const c = peek();
+    if (c === "√") { i++; return Math.sqrt(vorz()); }
+    if (c === "π") { i++; return Math.PI; }
+    if (c === "(") { i++; const v = ausdruck(); if (peek() !== ")") throw 0; i++; return v; }
+    const m = s.slice(i).match(/^\d*\.?\d+/); if (!m) throw 0;
+    i += m[0].length; return parseFloat(m[0]);
+  }
+  try { const v = ausdruck(); return i === s.length && isFinite(v) ? v : NaN; } catch (e) { return NaN; }
+}
+
+/* ---------- GeoGebra-Prüfwerkzeuge ---------- */
+function hilfswert(ausdruck) {
+  const ok = api.evalCommand("zzchk=" + ausdruck);
+  let v = NaN;
+  if (ok && api.exists("zzchk") && api.isDefined("zzchk")) v = api.getValue("zzchk");
+  if (api.exists("zzchk")) api.deleteObject("zzchk");
+  return v;
+}
+const G = {
+  existiert: n => !!api && api.exists(n),
+  funktionStimmt: (n, punkte) => {
+    if (!api || !api.exists(n)) return false;
+    const hoch = { "⁰": 0, "¹": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
+    const term = String(api.getDefinitionString(n) || api.getCommandString(n) || "")
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => "^" + [...m].map(c => hoch[c]).join(""));
+    const anStelle = x => {
+      const t = wert(term.replace(/x/g, "(" + x + ")"));
+      return Number.isNaN(t) ? hilfswert(n + "(" + x + ")") : t;   // Rückfall: Zahlenwert aus GeoGebra
+    };
+    return punkte.every(([x, y]) => Math.abs(anStelle(x) - y) < 1e-6);
+  }
+};
+function mitGeoGebra(fn) {
+  if (!api) return null;
+  beschaeftigt = true;
+  try { api.setErrorDialogsActive(false); return fn(); }
+  catch (e) { return null; }
+  finally { api.setErrorDialogsActive(true); beschaeftigt = false; }
+}
+
+/* ---------- Eingaben lesen und auswerten ---------- */
+function eingaben(schritt) {
+  const v = {}, w = {};
+  schritt.felder.forEach(f => {
+    if (f.typ === "paar") {
+      ["x", "y"].forEach(k => { const el = $(f.id + "_" + k); v[f.id + "_" + k] = el ? el.value : ""; w[f.id + "_" + k] = wert(v[f.id + "_" + k]); });
+    } else {
+      const el = $(f.id); v[f.id] = el ? el.value : ""; w[f.id] = f.typ === "zahl" ? wert(v[f.id]) : NaN;
+    }
+  });
+  return [v, w];
+}
+function bewerte(i) {
+  const s = S[i];
+  if (!s.felder.length) return { ok: !!mitGeoGebra(() => s.ggb(G)), felder: {} };
+  const [v, w] = eingaben(s), status = {};
+  const gleich = (a, b, tol) => Math.abs(a - b) <= (tol || 1e-6);
+  const istWert = (f, idx) => f.typ === "paar"
+    ? gleich(w[f.id + "_x"], idx[0], f.tol) && gleich(w[f.id + "_y"], idx[1], f.tol)
+    : f.typ === "wahl" ? v[f.id] === idx : gleich(w[f.id], idx, f.tol);
+  const gruppen = {};
+  s.felder.forEach(f => f.gruppe ? (gruppen[f.gruppe] = gruppen[f.gruppe] || []).push(f) : (status[f.id] = istWert(f, f.soll)));
+  Object.values(gruppen).forEach(fs => {
+    const offen = fs.map(f => f.soll);
+    fs.forEach(f => { const k = offen.findIndex(soll => istWert(f, soll)); status[f.id] = k >= 0; if (k >= 0) offen.splice(k, 1); });
+  });
+  return { ok: Object.values(status).every(Boolean), felder: status, v, w };
+}
+
+/* ---------- Darstellung ---------- */
+function feldHtml(f) {
+  const nach = f.nach ? `<span class="lbl">${f.nach}</span>` : "";
+  if (f.typ === "wahl") return `<div class="feld"><span class="lbl">${f.label}</span><select id="${f.id}">${f.optionen.map(o => `<option>${esc(o)}</option>`).join("")}</select></div>`;
+  if (f.typ === "paar") return `<div class="feld"><span class="lbl">${f.label} (</span><input id="${f.id}_x" inputmode="decimal" aria-label="x-Koordinate"><span class="lbl">|</span><input id="${f.id}_y" inputmode="decimal" aria-label="y-Koordinate"><span class="lbl">)</span></div>`;
+  return `<div class="feld">${f.label ? `<span class="lbl">${f.label}</span>` : ""}<input id="${f.id}" inputmode="decimal">${nach}</div>`;
+}
+const gespeichert = {};
+function merke() { document.querySelectorAll(".koerper input,.koerper select").forEach(el => gespeichert[el.id] = el.value); }
+function zeichne() {
+  merke();
+  $("schritte").innerHTML = S.map((s, i) => `
+    <li class="${erledigt[i] ? "fertig" : ""} ${i === aktiv ? "aktiv" : ""}">
+      <button class="kopf" data-i="${i}" aria-expanded="${i === aktiv}"><span class="punkt"></span><span class="stxt">${s.name}</span></button>
+      <div class="koerper">
+        <p class="tt">${s.text}</p>
+        ${s.felder.map(feldHtml).join("")}
+        <div class="reihe"><button class="zweit pruef" data-i="${i}">${s.felder.length ? "Prüfen" : "In GeoGebra prüfen"}</button></div>
+        <div class="meldung" id="msg-${i}" aria-live="polite"></div>
+      </div>
+    </li>`).join("");
+  Object.entries(gespeichert).forEach(([id, val]) => { const el = $(id); if (el) el.value = val; });
+  const n = erledigt.filter(Boolean).length;
+  $("balken").style.width = (100 * n / S.length) + "%";
+  $("geschafft").classList.toggle("an", n === S.length);
+  if (versucht[aktiv]) markiere(aktiv);
+}
+function markiere(i) {
+  const r = bewerte(i);
+  Object.entries(r.felder).forEach(([id, ok]) => {
+    const els = S[i].felder.find(f => f.id === id).typ === "paar" ? [$(id + "_x"), $(id + "_y")] : [$(id)];
+    els.forEach(el => { if (el) { el.classList.toggle("richtig", ok); el.classList.toggle("falsch", !ok); } });
+  });
+  return r;
+}
+
+$("schritte").addEventListener("click", e => {
+  const kopf = e.target.closest(".kopf"), pruef = e.target.closest(".pruef");
+  if (kopf) { aktiv = +kopf.dataset.i; zeichne(); zeigeTipp(false); }
+  if (pruef) {
+    const i = +pruef.dataset.i;
+    versucht[i] = true;
+    const r = markiere(i);
+    erledigt[i] = r.ok;
+    let txt = r.ok ? "Richtig!" : "Noch nicht ganz. Die orange markierten Angaben sollten Sie sich noch einmal ansehen.";
+    if (!r.ok && S[i].felder.some(f => f.typ !== "wahl") && Object.values(r.w || {}).some(Number.isNaN))
+      txt = "Bitte füllen Sie alle Felder aus. Erlaubt sind Zahlen und Terme wie -0,5, 117/16 oder √3/3.";
+    $("msg-" + i).textContent = txt;
+    if (r.ok) {
+      const n = erledigt.indexOf(false);
+      const balken = erledigt.filter(Boolean).length;
+      $("balken").style.width = (100 * balken / S.length) + "%";
+      $("geschafft").classList.toggle("an", balken === S.length);
+      pruef.closest("li").classList.add("fertig");
+      if (n !== -1 && n > i) setTimeout(() => { aktiv = n; zeichne(); }, 900);
+    }
+  }
+});
+
+/* ---------- Hilfe ---------- */
+function zeigeTipp(neueStufe) {
+  const s = S[aktiv];
+  if (neueStufe && stufe[aktiv] < s.hilfen.length) { stufe[aktiv]++; hilfenGenutzt++; }
+  $("fuss").textContent = "Hilfen genutzt: " + hilfenGenutzt;
+  const k = stufe[aktiv];
+  let html = "";
+  if (erledigt[aktiv]) {
+    html = `<div class="blase tipp"><b>${s.name}</b>Diese Teilaufgabe haben Sie schon gelöst. Wählen Sie oben eine andere aus, wenn Sie dazu Hilfe brauchen.</div>`;
+  } else {
+    let diag = null;
+    if (!s.felder.length) diag = mitGeoGebra(() => s.diagnose(G));
+    else if (versucht[aktiv]) { const [v, w] = eingaben(s); try { diag = s.diagnose(v, w); } catch (e) {} }
+    if (diag) html += `<div class="blase diag"><b>Was mir an Ihrer Lösung auffällt</b>${diag}</div>`;
+    for (let j = 0; j < k; j++) {
+      const letzte = j === s.hilfen.length - 1;
+      html += `<div class="blase ${letzte ? "loes" : "tipp"}"><b>${letzte ? "Lösungsschritt" : "Tipp " + (j + 1)} zu ${s.name}</b>${s.hilfen[j]}</div>`;
+    }
+    html += `<div class="stufen">${s.hilfen.map((_, j) => `<i class="${j < k ? "an" : ""}"></i>`).join("")} Hilfe ${k} von ${s.hilfen.length}</div>`;
+    if (k < s.hilfen.length) html += `<div class="reihe"><button class="zweit" id="mehr">${k === s.hilfen.length - 1 ? "Lösungsschritt zeigen" : (k === 0 ? "Tipp zeigen" : "Noch ein Tipp")}</button></div>`;
+  }
+  $("tipp").innerHTML = html;
+  const m = $("mehr"); if (m) m.addEventListener("click", () => zeigeTipp(true));
+}
+$("hilfe-btn").addEventListener("click", () => {
+  if (erledigt[aktiv]) { const n = erledigt.indexOf(false); if (n !== -1) { aktiv = n; zeichne(); } }
+  zeigeTipp(stufe[aktiv] === 0);
+});
+
+/* ---------- Brücke zum KI-Tutor ---------- */
+function standText() {
+  const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+  const zeilen = S.map((s, i) => {
+    const [v] = eingaben(s);
+    const werte = Object.entries(v).filter(([, x]) => x && x !== "bitte wählen").map(([, x]) => x).join("; ");
+    return `${erledigt[i] ? "[gelöst]" : "[offen] "} ${plain(s.name)}${werte ? " – meine Eingaben: " + werte : ""}`;
+  }).join("\n");
+  let objekte = "(GeoGebra ist nicht geladen)";
+  if (api) {
+    const namen = (api.getAllObjectNames() || []).filter(n => n !== "zzchk");
+    objekte = namen.length ? namen.map(n => "- " + api.getValueString(n)).join("\n") : "(noch nichts eingegeben)";
+  }
+  return `Hallo! Ich bearbeite die Aufgabe „${AUFGABE.titel}“ mit f(x) = x⁴ − 2x² + 7 im GeoGebra CAS-Rechner.\n\nAktuell bin ich bei: ${plain(S[aktiv].name)} – ${plain(S[aktiv].text)}\n\nMein Stand:\n${zeilen}\n\nDas steht gerade in GeoGebra:\n${objekte}\n\nHilfen genutzt: ${hilfenGenutzt}\n\nMeine Frage: `;
+}
+$("stand-btn").addEventListener("click", async () => {
+  const t = standText(), ta = $("stand-txt");
+  ta.value = t;
+  try {
+    await navigator.clipboard.writeText(t);
+    ta.hidden = true;
+    $("stand-msg").textContent = "Kopiert! Öffnen Sie den KI-Chat im Kurs, fügen Sie den Text ein und schreiben Sie Ihre Frage ans Ende.";
+  } catch (e) {
+    ta.hidden = false; ta.focus(); ta.select();
+    $("stand-msg").textContent = "Markieren Sie den Text (Strg/Cmd + A), kopieren Sie ihn (Strg/Cmd + C) und fügen Sie ihn im KI-Chat ein.";
+  }
+});
+
+/* ---------- GeoGebra laden ---------- */
+let t1;
+window.ggbGeaendert = () => {
+  if (beschaeftigt) return;
+  clearTimeout(t1);
+  t1 = setTimeout(() => {
+    S.forEach((s, i) => { if (!s.felder.length) { const ok = !!mitGeoGebra(() => s.ggb(G)); if (ok !== erledigt[i]) { erledigt[i] = ok; zeichne(); } } });
+  }, 300);
+};
+function groesse() { const w = $("ggb-wrap"); return [Math.max(320, w.clientWidth), Math.max(420, w.clientHeight)]; }
+
+if (typeof GGBApplet === "undefined") {
+  $("ggb-hinweis").textContent = "GeoGebra konnte nicht geladen werden. Besteht eine Internetverbindung?";
+} else {
+  const [w, h] = groesse();
+  const applet = new GGBApplet({
+    appName: AUFGABE.app, language: "de", width: w, height: h,
+    showToolBar: true, showAlgebraInput: true, showMenuBar: false,
+    showResetIcon: true, enableShiftDragZoom: true, enableRightClick: true,
+    showZoomButtons: true, useBrowserForJS: false,
+    appletOnLoad(a) {
+      api = a;
+      $("ggb-hinweis").remove();
+      ["registerAddListener", "registerRemoveListener", "registerUpdateListener", "registerRenameListener"].forEach(f => api[f]("ggbGeaendert"));
+      window.ggbGeaendert();
+    }
+  }, true);
+  applet.inject("ggb-element");
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => api && api.setSize(...groesse()), 200); });
+}
+
+zeichne();
+}
+</script>
+</body>
+</html>

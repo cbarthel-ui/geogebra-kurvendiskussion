@@ -14,6 +14,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,"Helvet
 button,select,input{font:inherit}
 button{cursor:pointer}
 </style>
+<script>
+try { if (window.self !== window.top || /einbettung/.test(location.search)) document.documentElement.classList.add("eingebettet"); }
+catch (e) { document.documentElement.classList.add("eingebettet"); }
+</script>
+<style>
+/* Optik der ByCS-Kursseiten, wenn die Aufgabe in eine Textseite eingebettet ist */
+html.eingebettet{--lila:#003C81;--lila-dunkel:#002a5c;--lila-hell:#e8eef6;--bg:#fff;--linie:#e3e6ea}
+html.eingebettet body{background:#fff}
+html.eingebettet header{display:none}
+html.eingebettet main{grid-template-columns:minmax(0,1fr) 340px;height:100vh}
+html.eingebettet #ggb-wrap{border:1px solid var(--linie);border-radius:10px}
+html.eingebettet aside{padding:0 0 0 16px}
+html.eingebettet .karte{background:#F9F9FA;border:none;border-radius:10px}
+html.eingebettet .karte.hilfe{border:2px solid #003C81;background:#fff}
+html.eingebettet .karte h2{color:#003C81;font-weight:700;font-size:14px}
+html.eingebettet .hilfe-btn{border-radius:10px}
+html.eingebettet .zweit{border-radius:10px}
+@media(max-width:720px){html.eingebettet main{grid-template-columns:1fr;height:auto}html.eingebettet #ggb-wrap{height:75vh}html.eingebettet aside{padding:16px 0 0}}
+</style>
 </head>
 <body>
 
@@ -119,6 +138,7 @@ li.aktiv .koerper{display:block;animation:rein .2s ease-out}
         <button class="zweit" id="stand-btn">Meinen Stand für den KI-Tutor kopieren</button>
         <textarea id="stand-txt" readonly hidden aria-label="Ihr Stand zum Kopieren"></textarea>
         <p id="stand-msg" aria-live="polite"></p>
+        <a class="zweit" id="tutor-link" target="_blank" rel="noopener" hidden style="display:block;text-align:center;text-decoration:none;margin-top:8px;line-height:24px">KI-Tutor im Kurs öffnen ↗</a>
       </div>
     </section>
 
@@ -142,6 +162,7 @@ const AUFGABE = {
   titel: "Wiederholung von GeoGebra-Befehlen zur Kurvendiskussion",
   kurs: "Mathematik · Jgst. 13 · GeoGebra CAS",
   app: "cas",
+  kiTutor: "https://lernplattform.bycs.de/mod/aichat/view.php?id=108260226",   // Link zum KI-Chat im Kurs (leer lassen, wenn keiner)
   text: `<p>Wiederholen Sie die Befehle und Vorgehensweisen am Beispiel der Funktion f mit
          <span class="formel">f(x) = x⁴ − 2x² + 7</span>.</p>
          <p>Arbeiten Sie links im GeoGebra CAS-Rechner und tragen Sie Ihre Ergebnisse bei den Teilaufgaben ein.</p>`,
@@ -321,6 +342,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 $("titel").textContent = AUFGABE.titel;
 $("kurs").textContent = AUFGABE.kurs;
 $("aufgabentext").innerHTML = AUFGABE.text;
+if (AUFGABE.kiTutor) { $("tutor-link").href = AUFGABE.kiTutor; $("tutor-link").hidden = false; }
 
 /* ---------- Zahlen und Terme lesen: 117/16, -0,5, √3/3, sqrt(3)/3, 1/√3, π ---------- */
 function wert(s) {
@@ -519,7 +541,7 @@ $("stand-btn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(t);
     ta.hidden = true;
-    $("stand-msg").textContent = "Kopiert! Öffnen Sie den KI-Chat im Kurs, fügen Sie den Text ein und schreiben Sie Ihre Frage ans Ende.";
+    $("stand-msg").textContent = "Kopiert! Öffnen Sie den KI-Tutor (Link unten), fügen Sie den Text ein und schreiben Sie Ihre Frage ans Ende.";
   } catch (e) {
     ta.hidden = false; ta.focus(); ta.select();
     $("stand-msg").textContent = "Markieren Sie den Text (Strg/Cmd + A), kopieren Sie ihn (Strg/Cmd + C) und fügen Sie ihn im KI-Chat ein.";

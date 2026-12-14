@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiederholung: Kurvendiskussion mit dem CAS-Handheld (Simulation)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+try { if (window.self !== window.top || /einbettung/.test(location.search)) document.documentElement.classList.add("eingebettet"); }
+catch (e) { document.documentElement.classList.add("eingebettet"); }
+</script>
+<style>
+:root{--akzent:#2f6f8f;--akzent-dunkel:#22546d;--akzent-hell:#e9f2f6;--ink:#1c1c1f;--grau:#666;--linie:#e0e0e0;--ok:#00a383;--ok-hell:#e6f7f3;--warn:#e88a00;--warn-hell:#fff6e5;--bg:#f4f5f7;
+  --geraet:#30343b;--geraet-kante:#1f2227;--taste:#474c55;--taste-text:#f2f3f5;--taste-cmd:#3a5f73;--schirm:#fbfcfd}
+html.eingebettet{--akzent:#003C81;--akzent-dunkel:#002a5c;--akzent-hell:#e8eef6;--bg:#fff;--linie:#e3e6ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,"Helvetica Neue",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select,input{font:inherit}
+button{cursor:pointer}
+code{background:#eceff3;border-radius:4px;padding:1px 5px;font-size:14px;font-family:"Roboto Mono",ui-monospace,Menlo,monospace}
+</style>
+</head>
+<body>
+<style>
+header{height:56px;background:#fff;border-bottom:1px solid var(--linie);display:flex;align-items:center;gap:12px;padding:0 16px}
+header h1{font-size:18px;font-weight:500;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .kurs{color:var(--grau);font-size:14px;margin-left:auto;white-space:nowrap}
+.logo{width:28px;height:28px;flex:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:calc(100vh - 56px)}
+html.eingebettet header{display:none}
+html.eingebettet main{min-height:100vh;grid-template-columns:minmax(0,1fr) 340px}
+#geraet-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 16px;gap:8px}
+.hinweis-sim{font-size:12px;color:var(--grau);text-align:center;max-width:460px}
+aside{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+html.eingebettet aside{padding:20px 0 0 12px}
+@media(max-width:900px){main{grid-template-columns:1fr}html.eingebettet main{grid-template-columns:1fr}header .kurs{display:none}html.eingebettet aside{padding:16px 0 0}}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="1.5" width="18" height="25" rx="4" fill="#30343b"/><rect x="8" y="5" width="12" height="8" rx="1.5" fill="#e9f2f6"/><g fill="#9aa3ad"><circle cx="10" cy="17" r="1.4"/><circle cx="14" cy="17" r="1.4"/><circle cx="18" cy="17" r="1.4"/><circle cx="10" cy="21" r="1.4"/><circle cx="14" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/></g></svg>
+  <h1 id="titel">Aufgabe</h1>
+  <span class="kurs" id="kurs"></span>
+</header>
+
+<main>
+  <div id="geraet-wrap">
+<style>
+.geraet{width:100%;max-width:470px;background:linear-gradient(180deg,#363a42,var(--geraet));border:2px solid var(--geraet-kante);border-radius:28px 28px 44px 44px;padding:18px 18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.geraet-name{color:#aab2bc;font-size:11px;letter-spacing:.04em;margin:0 0 8px 6px}
+.schirm{background:var(--schirm);border-radius:8px;border:3px solid #15171a;height:330px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.reiter{display:flex;background:#dfe4e9;border-bottom:1px solid #c6cdd4;font-size:12px}
+.reiter button{border:0;background:none;padding:5px 12px;color:#445;border-right:1px solid #c6cdd4}
+.reiter button[aria-selected=true]{background:var(--schirm);font-weight:700;color:#111}
+.reiter .status{margin-left:auto;padding:5px 10px;color:#667;font-size:11px}
+.seite{flex:1;display:none;min-height:0}
+.seite.an{display:flex;flex-direction:column}
+#verlauf{flex:1;overflow-y:auto;padding:6px 8px;font:13px/1.45 "Roboto Mono",ui-monospace,Menlo,monospace}
+.eintrag{border-bottom:1px solid #e6eaee;padding:4px 2px;cursor:pointer}
+.eintrag:hover{background:#eef4f8}
+.eintrag .ein{color:#222;word-break:break-all}
+.eintrag .aus{text-align:right;color:#0d3b66;font-weight:500;word-break:break-all}
+.eintrag .aus.fehler{color:#b3261e;font-weight:400}
+.zeile{display:flex;align-items:center;border-top:2px solid #b9c3cc;background:#fff;padding:2px 6px}
+.zeile span{font:13px "Roboto Mono",monospace;color:#888;margin-right:4px}
+#eingabe{flex:1;border:0;outline:0;font:15px "Roboto Mono",ui-monospace,Menlo,monospace;padding:6px 2px;background:transparent;min-height:34px}
+#graph-seite{position:relative}
+#graph{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.graph-knoepfe{position:absolute;right:6px;top:6px;display:flex;gap:4px}
+.graph-knoepfe button{width:28px;height:28px;border-radius:6px;border:1px solid #c6cdd4;background:#fff;font-weight:700;color:#334}
+#graph-legende{position:absolute;left:8px;top:6px;font:12px "Roboto Mono",monospace;color:#0d3b66;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:4px}
+#laden{position:absolute;inset:0;background:var(--schirm);display:grid;place-items:center;text-align:center;color:#556;font-size:14px;padding:20px;z-index:3}
+.tasten{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px}
+.tasten button{min-height:38px;border:0;border-radius:9px;background:var(--taste);color:var(--taste-text);font:13px Roboto,sans-serif;box-shadow:0 2px 0 #24272c;padding:2px}
+.tasten button:active{transform:translateY(1px);box-shadow:0 1px 0 #24272c}
+.tasten button.cmd{background:var(--taste-cmd);font-size:11.5px}
+.tasten button.enter{grid-column:span 2;background:#5c6b3a}
+.tasten button.mono{font-family:"Roboto Mono",monospace;font-size:15px}
+.tasten button:focus-visible,.reiter button:focus-visible{outline:3px solid #8fc1dd;outline-offset:1px}
+</style>
+    <div class="geraet" role="application" aria-label="CAS-Handheld (Simulation)">
+      <p class="geraet-name">CAS-HANDHELD · SIMULATION</p>
+      <div class="schirm">
+        <div class="reiter" role="tablist">
+          <button role="tab" id="tab-rechner" aria-selected="true">1.1 Rechner</button>
+          <button role="tab" id="tab-graph" aria-selected="false">1.2 Graphen</button>
+          <span class="status" id="status">CAS · exakt</span>
+        </div>
+        <div class="seite an" id="rechner-seite">
+          <div id="verlauf" aria-live="polite"></div>
+          <div class="zeile"><span>›</span><input id="eingabe" autocomplete="off" spellcheck="false" aria-label="Eingabezeile des Rechners" placeholder="z. B. Define f(x)=…"></div>
+        </div>
+        <div class="seite" id="graph-seite">
+          <canvas id="graph" aria-label="Graphen der definierten Funktionen"></canvas>
+          <div id="graph-legende"></div>
+          <div class="graph-knoepfe"><button id="zoom-ein" aria-label="Vergrößern">+</button><button id="zoom-aus" aria-label="Verkleinern">−</button><button id="zoom-reset" aria-label="Standardfenster">⌂</button></div>
+        </div>
+        <div id="laden">Der Rechner startet …<br>(beim ersten Mal einige Sekunden)</div>
+      </div>
+      <div class="tasten" id="tasten"></div>
+    </div>
+    <p class="hinweis-sim">Vereinfachte Nachbildung eines CAS-Handhelds zum Vergleich mit GeoGebra. Befehle wie am Gerät, aber kein Originalgerät: Details können sich unterscheiden.</p>
+  </div>
+
+  <aside>
+<style>
+.karte{background:#fff;border:1px solid var(--linie);border-radius:10px;padding:14px 16px}
+.karte h2{font-size:13px;font-weight:500;color:var(--grau);margin:0 0 8px}
+html.eingebettet .karte{background:#F9F9FA;border:none}
+html.eingebettet .karte h2{color:#003C81;font-weight:700;font-size:14px}
+html.eingebettet .karte.hilfe{border:2px solid #003C81;background:#fff}
+.aufgabe p{margin:0 0 8px}
+.formel{font-family:"Times New Roman",serif;font-style:italic;font-size:17px;white-space:nowrap}
+.schritte{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.kopf{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:8px 10px;color:var(--ink);min-height:44px}
+.kopf:hover{background:var(--akzent-hell)}
+.kopf:focus-visible{outline:2px solid var(--akzent);outline-offset:1px}
+li.aktiv>.kopf{border-color:var(--akzent);background:var(--akzent-hell)}
+.punkt{width:22px;height:22px;border-radius:50%;border:2px solid #bbb;flex:none;display:grid;place-items:center;font-size:12px;color:#fff;transition:all .25s}
+li.fertig .punkt{background:var(--ok);border-color:var(--ok)}
+li.fertig .punkt::after{content:"✓";font-weight:700}
+li.fertig .stxt{color:var(--grau)}
+.koerper{padding:10px 10px 14px 42px;display:none}
+li.aktiv .koerper{display:block;animation:rein .2s ease-out}
+.koerper .tt{margin:0 0 10px}
+.feld{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.feld .lbl{font-size:14px}
+.feld input{width:78px;min-height:40px;font-size:16px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;text-align:center}
+.feld select{min-height:40px;font-size:15px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;max-width:100%;background:#fff}
+.feld input:focus,.feld select:focus{outline:2px solid var(--akzent);border-color:var(--akzent)}
+.richtig{border-color:var(--ok)!important;background:var(--ok-hell)!important}
+.falsch{border-color:var(--warn)!important;background:var(--warn-hell)!important}
+.meldung{font-size:14px;margin-top:8px}
+.balken{height:6px;background:#eee;border-radius:3px;margin-top:12px;overflow:hidden}
+.balken div{height:100%;width:0;background:var(--ok);transition:width .4s}
+.zweit{min-height:40px;border:1px solid var(--akzent);border-radius:10px;background:#fff;color:var(--akzent);font-weight:500;padding:8px 14px}
+.zweit:hover{background:var(--akzent-hell)}
+.zweit:focus-visible,.hilfe-btn:focus-visible{outline:3px solid #9cc;outline-offset:2px}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hilfe-btn{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--akzent);color:#fff;font-weight:500;padding:10px 16px}
+.hilfe-btn:hover{background:var(--akzent-dunkel)}
+#tipp{margin-top:12px}
+.blase{border-radius:10px;padding:12px 14px;margin-bottom:10px;animation:rein .25s ease-out}
+.blase.diag{background:var(--warn-hell);border-left:4px solid var(--warn)}
+.blase.tipp{background:var(--akzent-hell);border-left:4px solid var(--akzent)}
+.blase.loes{background:#fff;border:1px dashed var(--akzent)}
+.blase b{display:block;font-size:12px;font-weight:500;color:var(--grau);margin-bottom:2px}
+.stufen{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--grau);margin:8px 0 10px}
+.stufen i{width:8px;height:8px;border-radius:50%;background:#ddd}
+.stufen i.an{background:var(--akzent)}
+.ki{margin-top:14px;padding-top:12px;border-top:1px solid var(--linie);font-size:14px}
+.ki p{margin:0 0 8px}
+.ki .zweit{width:100%;display:block;text-align:center;text-decoration:none}
+#stand-txt{width:100%;height:150px;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid #bbb;border-radius:6px;padding:8px}
+#stand-msg{margin-top:6px;color:var(--grau)}
+.geschafft{background:var(--ok-hell);border:1px solid var(--ok);border-radius:10px;padding:12px 14px;display:none}
+.geschafft.an{display:block;animation:rein .3s ease-out}
+.fuss{font-size:12px;color:var(--grau);text-align:center}
+@keyframes rein{from{opacity:0;transform:translateY(4px)}}
+</style>
+    <section class="karte aufgabe"><h2>Aufgabe</h2><div id="aufgabentext"></div></section>
+    <section class="karte"><h2>Teilaufgaben</h2><ul class="schritte" id="schritte"></ul><div class="balken"><div id="balken"></div></div></section>
+    <section class="karte hilfe">
+      <h2>Hilfe</h2>
+      <button class="hilfe-btn" id="hilfe-btn">Ich komme nicht weiter</button>
+      <div id="tipp"></div>
+      <div class="ki">
+        <p>Sie haben eine Frage, auf die die Tipps keine Antwort geben? Dann fragen Sie den KI-Tutor im Kurs.</p>
+        <button class="zweit" id="stand-btn">Meinen Stand für den KI-Tutor kopieren</button>
+        <textarea id="stand-txt" readonly hidden aria-label="Ihr Stand zum Kopieren"></textarea>
+        <p id="stand-msg" aria-live="polite"></p>
+        <a class="zweit" id="tutor-link" target="_blank" rel="noopener" hidden style="margin-top:8px">KI-Tutor im Kurs öffnen ↗</a>
+      </div>
+    </section>
+    <div class="geschafft" id="geschafft"><b>Geschafft!</b> Sie haben alle Teilaufgaben gelöst.</div>
+    <p class="fuss" id="fuss">Hilfen genutzt: 0</p>
+  </aside>
+</main>
+<script type="text/x-python" id="cas-kern">
+from sympy import *
+from sympy.parsing.sympy_parser import (parse_expr, standard_transformations,
+    implicit_multiplication_application, convert_xor, convert_equals_signs)
+import re, json, math
+
+TRANS = standard_transformations + (implicit_multiplication_application, convert_xor)
+DEFS = {}            # Name -> (Variable, Term)
+CTX = {"subs": {}, "filters": []}
+ANS = [Integer(0)]
+LETTERS = "abcghjklmnpqrstuvw"   # d ist der Ableitungsbefehl, e die Eulersche Zahl
+
+
+class Txt:
+    """Ergebnis, das nur als Text angezeigt wird (z. B. x=1 or x=2)."""
+    def __init__(self, s, values=None, var=None, kind=None):
+        self.s, self.values, self.var, self.kind = s, values or [], var, kind
+
+
+def fmt_sol(v):
+    t = fmt(v)
+    if len(t) > 28 or "^(1/" in t:
+        t = fmt(num(v))
+    return t
+
+
+def sol_txt(var, sols, kind="or", approx=False):
+    f = (lambda v: fmt(num(v))) if approx else fmt_sol
+    if kind == "set":
+        return Txt("{" + ",".join(f(v) for v in sols) + "}", sols, var, kind)
+    return Txt(" or ".join(f"{var}={f(v)}" for v in sols), sols, var, kind)
+
+
+def R(n):
+    return Symbol(n, real=True)
+
+
+def fmt(e):
+    if isinstance(e, Txt):
+        return e.s
+    if e is true or e is True:
+        return "true"
+    if e is false or e is False:
+        return "false"
+    if isinstance(e, (list, tuple)):
+        return "{" + ",".join(fmt(v) for v in e) + "}"
+    if isinstance(e, Equality):
+        return fmt(e.lhs) + "=" + fmt(e.rhs)
+    s = sstr(e)
+    s = re.sub(r"(?<![\w.])(\d+\.\d+)(e[-+]?\d+)?", lambda m: f"{float(m.group(0)):.6g}", s)
+    s = s.replace("**", "^").replace("oo", "∞").replace("sqrt", "√").replace("*", "·").replace(" ", "")
+    s = re.sub(r"√\((\d+|[a-z])\)", r"√\1", s)
+    return s
+
+
+def num(e, digits=6):
+    if isinstance(e, Txt):
+        return sol_txt(e.var, e.values, e.kind, approx=True) if e.values and e.kind else e
+    try:
+        v = N(e, 12)
+        if v.is_real and v.is_finite:
+            f = float(v)
+            if f == int(f) and abs(f) < 1e12:
+                return Integer(int(f))
+            return Float(float(f"{f:.{digits}g}"))
+        return v
+    except Exception:
+        return e
+
+
+def apply_ctx(e):
+    if CTX["subs"]:
+        try:
+            e = e.subs(CTX["subs"])
+        except Exception:
+            pass
+    return e
+
+
+def ok_filter(v):
+    for (sym_, test) in CTX["filters"]:
+        try:
+            if not test(v):
+                return False
+        except Exception:
+            return False
+    return True
+
+
+def to_expr(eq):
+    if isinstance(eq, Equality):
+        return eq.lhs - eq.rhs
+    return eq
+
+
+def real_solutions(expr, v):
+    expr = apply_ctx(expr)
+    try:
+        sol = solveset(expr, v, S.Reals)
+    except Exception:
+        sol = None
+    if isinstance(sol, FiniteSet):
+        return sorted(list(sol), key=lambda s: float(N(s)))
+    if sol is S.EmptySet:
+        return []
+    # numerischer Rückfall
+    return numeric_roots(expr, v)
+
+
+def numeric_roots(expr, v, lo=-100, hi=100, n=4000):
+    fl = lambdify(v, expr, "math")
+    roots, prev_x, prev_y = [], None, None
+    for i in range(n + 1):
+        xx = lo + (hi - lo) * i / n
+        try:
+            yy = float(fl(xx))
+        except Exception:
+            prev_x = None
+            continue
+        if prev_x is not None and (yy == 0 or prev_y * yy < 0):
+            try:
+                r = nsolve(expr, v, (prev_x + xx) / 2)
+                r = Float(float(r))
+                if not any(abs(float(r) - float(q)) < 1e-7 for q in roots):
+                    roots.append(r)
+            except Exception:
+                pass
+        prev_x, prev_y = xx, yy
+    return roots
+
+
+def fmt_intervals(sset, v):
+    parts = []
+    items = sset.args if isinstance(sset, Union) else [sset]
+    for it in items:
+        if isinstance(it, Interval):
+            a, b = it.start, it.end
+            lo = "<" if it.left_open else "≤"
+            hi = "<" if it.right_open else "≤"
+            if a == -oo and b == oo:
+                parts.append("true")
+            elif a == -oo:
+                parts.append(f"{v}{hi}{fmt(b)}")
+            elif b == oo:
+                parts.append(f"{v}{'>' if it.left_open else '≥'}{fmt(a)}")
+            else:
+                parts.append(f"{fmt(a)}{lo}{v}{hi}{fmt(b)}")
+        elif isinstance(it, FiniteSet):
+            parts += [f"{v}={fmt(p)}" for p in it]
+    return " or ".join(parts) if parts else "false"
+
+
+def ti_solve(eq, v=None):
+    v = v or R("x")
+    if isinstance(eq, (StrictLessThan, StrictGreaterThan, LessThan, GreaterThan)):
+        rel = apply_ctx(eq)
+        sset = solve_univariate_inequality(rel, v, relational=False, domain=S.Reals)
+        return Txt(fmt_intervals(sset, v))
+    if eq is true or eq is True:
+        return Txt("true")
+    if eq is false or eq is False:
+        return Txt("false")
+    expr = apply_ctx(to_expr(eq))
+    if simplify(expr) == 0:
+        return Txt("true")
+    sols = [s for s in real_solutions(expr, v) if ok_filter(s)]
+    if not sols:
+        return Txt("false")
+    return sol_txt(v, sols)
+
+
+def ti_zeros(expr, v=None):
+    v = v or R("x")
+    sols = [s for s in real_solutions(to_expr(expr), v) if ok_filter(s)]
+    return sol_txt(v, sols, "set")
+
+
+def ti_nsolve(eq, v=None):
+    v = v or R("x")
+    expr = apply_ctx(to_expr(eq))
+    sols = [s for s in numeric_roots(expr, v) if ok_filter(s)]
+    if not sols:
+        return Txt("Keine Lösung gefunden")
+    best = min(sols, key=lambda s: abs(float(s)))
+    return Txt(f"{fmt(num(best))}", [best])
+
+
+def ti_d(expr, v=None, n=1):
+    v = v or R("x")
+    return diff(expr, v, int(n))
+
+
+def ti_limit(expr, v, p, direction=None):
+    if direction is None:
+        return limit(expr, v, p)
+    return limit(expr, v, p, "+" if direction > 0 else "-")
+
+
+def ti_tangent(expr, v, p):
+    return expand(diff(expr, v).subs(v, p) * (v - p) + expr.subs(v, p))
+
+
+def _extrema(expr, v, lo, hi, want_max):
+    cand = [s for s in real_solutions(diff(expr, v), v)]
+    pts = []
+    for s in cand:
+        if (lo is None or s >= lo) and (hi is None or s <= hi):
+            pts.append(s)
+    for bnd in (lo, hi):
+        if bnd is not None:
+            pts.append(bnd)
+    if not pts:
+        return Txt(f"{v}=∞" if want_max else f"{v}=-∞")
+    vals = [(s, N(expr.subs(v, s))) for s in pts]
+    best = max(vals, key=lambda t: t[1])[1] if want_max else min(vals, key=lambda t: t[1])[1]
+    winners = [s for s, y in vals if abs(float(y) - float(best)) < 1e-9]
+    if lo is None and hi is None:
+        lead = limit(expr, v, oo), limit(expr, v, -oo)
+        if want_max and (lead[0] == oo or lead[1] == oo):
+            return Txt(" or ".join(x for x in [f"{v}=-∞" if lead[1] == oo else "", f"{v}=∞" if lead[0] == oo else ""] if x))
+        if not want_max and (lead[0] == -oo or lead[1] == -oo):
+            return Txt(" or ".join(x for x in [f"{v}=-∞" if lead[1] == -oo else "", f"{v}=∞" if lead[0] == -oo else ""] if x))
+    return sol_txt(v, winners)
+
+
+def ti_fmax(expr, v=None, lo=None, hi=None):
+    return _extrema(expr, v or R("x"), lo, hi, True)
+
+
+def ti_fmin(expr, v=None, lo=None, hi=None):
+    return _extrema(expr, v or R("x"), lo, hi, False)
+
+
+def ti_approx(e):
+    return num(e)
+
+
+FUNCS = {
+    "solve": ti_solve, "zeros": ti_zeros, "nSolve": ti_nsolve, "nsolve": ti_nsolve,
+    "d": ti_d, "derivative": ti_d, "limit": ti_limit, "tangentLine": ti_tangent,
+    "fMax": ti_fmax, "fMin": ti_fmin, "approx": ti_approx,
+    "expand": expand, "factor": factor, "simplify": simplify,
+    "sqrt": sqrt, "abs": Abs, "ln": log, "log": log, "exp": exp,
+    "sin": sin, "cos": cos, "tan": tan, "pi": pi, "oo": oo,
+}
+
+
+def local_dict():
+    ld = dict(FUNCS)
+    for ch in LETTERS + "xyz":
+        ld[ch] = R(ch)
+    ld["e"] = E
+    ld["ans"] = ANS[0]
+    for name, (var, term) in DEFS.items():
+        ld[name] = Lambda(var, term)
+        for k in (1, 2, 3):
+            ld[f"{name}P{k}"] = Lambda(var, diff(term, var, k))
+    return ld
+
+
+def prep(s):
+    s = s.strip()
+    s = (s.replace("^", "**").replace("∞", "oo").replace("π", "pi").replace("≤", "<=").replace("≥", ">=")
+           .replace("≠", "!=").replace("·", "*").replace("×", "*").replace("−", "-").replace(",", ","))
+    s = re.sub(r"√\s*\(", "sqrt(", s)
+    s = re.sub(r"√\s*([0-9.]+|[a-z])", r"sqrt(\1)", s)
+    # f'(x), f''(x) -> fP1(x), fP2(x)
+    s = re.sub(r"\b([A-Za-z]\w*)('{1,3})\s*\(", lambda m: f"{m.group(1)}P{len(m.group(2))}(", s)
+    return s
+
+
+def eqify(s):
+    """Wandelt a=b auf jeder Klammerebene in Eq(a,b) um (auch in Funktionsargumenten)."""
+    out, i = [], 0
+    def segment(seg):
+        depth, pos = 0, -1
+        for k, c in enumerate(seg):
+            if c in "([{": depth += 1
+            elif c in ")]}": depth -= 1
+            elif c == "=" and depth == 0:
+                prev = seg[k - 1] if k > 0 else ""
+                nxt = seg[k + 1] if k + 1 < len(seg) else ""
+                if prev not in "<>!=" and nxt != "=":
+                    pos = k
+        if pos >= 0:
+            return f"Eq({seg[:pos]},{seg[pos + 1:]})"
+        return seg
+    def walk(t):
+        # zerlegt t an Kommas der obersten Ebene, verarbeitet Klammerinhalte rekursiv
+        res, buf, depth, k = [], "", 0, 0
+        while k < len(t):
+            c = t[k]
+            if c == "(":
+                # passende Klammer suchen
+                d, j = 1, k + 1
+                while j < len(t) and d:
+                    if t[j] == "(": d += 1
+                    elif t[j] == ")": d -= 1
+                    j += 1
+                inner = t[k + 1:j - 1] if d == 0 else t[k + 1:]
+                buf += "(" + walk(inner) + (")" if d == 0 else "")
+                k = j
+                continue
+            if c == ",":
+                res.append(segment(buf)); buf = ""
+            else:
+                buf += c
+            k += 1
+        res.append(segment(buf))
+        return ",".join(res)
+    return walk(s)
+
+
+def parse(s):
+    return parse_expr(eqify(prep(s)), local_dict=local_dict(), transformations=TRANS)
+
+
+def split_constraint(line):
+    depth = 0
+    for i in range(len(line) - 1, -1, -1):
+        c = line[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            depth -= 1
+        elif c == "|" and depth == 0:
+            return line[:i], line[i + 1:]
+    return line, None
+
+
+def set_constraint(text):
+    CTX["subs"], CTX["filters"] = {}, []
+    if not text:
+        return
+    for part in re.split(r"\band\b", text):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.match(r"^(.+?)(<=|<|≤)\s*([a-z])\s*(<=|<|≤)(.+)$", part)
+        if m:
+            lo, op1, var, op2, hi = m.groups()
+            lo_v, hi_v = parse(lo), parse(hi)
+            s1, s2 = op1 in ("<=", "≤"), op2 in ("<=", "≤")
+            CTX["filters"].append((var, lambda val, lo_v=lo_v, hi_v=hi_v, s1=s1, s2=s2:
+                (val >= lo_v if s1 else val > lo_v) and (val <= hi_v if s2 else val < hi_v)))
+            continue
+        m = re.match(r"^([a-z])\s*=\s*(.+)$", part)
+        if m:
+            CTX["subs"][R(m.group(1))] = parse(m.group(2))
+            continue
+        m = re.match(r"^([a-z])\s*(<=|>=|<|>|≤|≥)\s*(.+)$", part)
+        if m:
+            var, op, val = m.groups()
+            b = parse(val)
+            ops = {"<": lambda a: a < b, ">": lambda a: a > b, "<=": lambda a: a <= b, ">=": lambda a: a >= b,
+                   "≤": lambda a: a <= b, "≥": lambda a: a >= b}
+            CTX["filters"].append((var, ops[op]))
+
+
+def ti_eval(line, approx=False):
+    line = line.strip()
+    if not line:
+        return json.dumps({"ok": False, "out": ""})
+    try:
+        m = re.match(r"^\s*(?:define\s+([A-Za-z]\w*)\s*\(\s*([a-z])\s*\)\s*=|([A-Za-z]\w*)\s*\(\s*([a-z])\s*\)\s*:=)(.+)$",
+                     line, re.I)
+        if m:
+            name = m.group(1) or m.group(3)
+            var = R(m.group(2) or m.group(4))
+            CTX["subs"], CTX["filters"] = {}, []
+            term = parse(m.group(5))
+            DEFS[name] = (var, term)
+            return json.dumps({"ok": True, "out": "Fertig", "def": name})
+        m2 = re.match(r"^\s*([A-Za-z]\w*)\s*\(\s*([a-z])\s*\)\s*=(?!=)(.+)$", line)
+        if m2 and m2.group(1) not in DEFS and m2.group(1) not in FUNCS:
+            rhs = parse(m2.group(3))
+            return json.dumps({"ok": True, "out": f"{m2.group(1)}({m2.group(2)})={fmt(rhs)}", "undef": m2.group(1)})
+        main, cons = split_constraint(line)
+        set_constraint(cons)
+        res = parse(main)
+        if not isinstance(res, Txt):
+            res = apply_ctx(res)
+            if isinstance(res, Equality) and res.lhs.free_symbols | res.rhs.free_symbols == set():
+                res = Txt("true" if simplify(res.lhs - res.rhs) == 0 else "false")
+        if approx:
+            res = num(res)
+        if not isinstance(res, Txt):
+            ANS[0] = res
+        return json.dumps({"ok": True, "out": fmt(res)})
+    except Exception as ex:
+        msg = str(ex)
+        if "invalid syntax" in msg or "SyntaxError" in type(ex).__name__ or "TokenError" in type(ex).__name__:
+            msg = "Syntaxfehler"
+        return json.dumps({"ok": False, "out": "Fehler: " + (msg[:80] or type(ex).__name__)})
+    finally:
+        CTX["subs"], CTX["filters"] = {}, []
+
+
+def ti_check(name, pts_json):
+    if name not in DEFS:
+        return False
+    var, term = DEFS[name]
+    try:
+        return all(abs(float(N(term.subs(var, x))) - y) < 1e-6 for x, y in json.loads(pts_json))
+    except Exception:
+        return False
+
+
+def ti_defs():
+    return json.dumps({n: fmt(t) for n, (v, t) in DEFS.items()})
+
+
+def ti_samples(x0, x1, n):
+    out = {}
+    for name, (var, term) in DEFS.items():
+        try:
+            fl = lambdify(var, term, "math")
+        except Exception:
+            continue
+        ys = []
+        for i in range(int(n) + 1):
+            xx = x0 + (x1 - x0) * i / n
+            try:
+                y = float(fl(xx))
+                ys.append(y if math.isfinite(y) else None)
+            except Exception:
+                ys.append(None)
+        out[name] = ys
+    return json.dumps(out)
+</script>
+<script>
+{
+/* =====================================================================
+   LEHRKRAFT-BEREICH – Aufgabe, Prüfungen und Hilfen (Handheld-Variante)
+   ===================================================================== */
+const AUFGABE = {
+  titel: "Wiederholung: Kurvendiskussion mit dem CAS-Handheld",
+  kurs: "Mathematik · Jgst. 13 · Handheld-Simulation",
+  kiTutor: "https://lernplattform.bycs.de/mod/aichat/view.php?id=108260226",
+  text: `<p>Wiederholen Sie die Befehle und Vorgehensweisen am Beispiel der Funktion f mit
+         <span class="formel">f(x) = x⁴ − 2x² + 7</span>.</p>
+         <p>Arbeiten Sie links am CAS-Handheld und tragen Sie Ihre Ergebnisse bei den Teilaufgaben ein.</p>`,
+  schritte: [
+    {
+      name: "a) Funktion definieren und plotten",
+      text: "Definieren Sie die Funktion am Handheld und lassen Sie sich den Graphen anzeigen.",
+      felder: [],
+      rechner: R => R.funktionStimmt("f", [[2, 15], [-1, 6], [0, 7], [3, 70]]),
+      diagnose: R => R.ohneDefine("f") ? "Sie haben f(x)=… ohne Define eingegeben. Am Handheld wird damit nur eine Gleichung notiert, f ist danach nicht festgelegt."
+        : (R.existiert("f") && !R.funktionStimmt("f", [[2, 15], [-1, 6], [0, 7], [3, 70]]) ? "f ist definiert, aber der Term stimmt noch nicht mit x⁴ − 2x² + 7 überein. Prüfen Sie Hochzahlen (^) und Vorzeichen." : null),
+      hilfen: [
+        "Damit Sie in den weiteren Befehlen nur noch f schreiben müssen, muss die Funktion festgelegt (definiert) werden.",
+        "Am Handheld geht das mit dem Befehl Define: <code>Define f(x)=x^4-2x^2+7</code>. Ohne Define wird nur eine Gleichung notiert.",
+        "Lösungsschritt: Nach <code>Define f(x)=x^4-2x^2+7</code> meldet der Rechner „Fertig“. Den Graphen sehen Sie auf der Seite „1.2 Graphen“."
+      ]
+    },
+    {
+      name: "b) Nullstellen und y-Achsenabschnitt",
+      text: "Bestimmen Sie, falls vorhanden, die Nullstellen sowie die Koordinaten des Schnittpunkts mit der y-Achse.",
+      felder: [
+        { id: "b_ns", typ: "wahl", label: "Anzahl der Nullstellen:", optionen: ["bitte wählen", "keine", "eine", "zwei", "vier"], soll: "keine" },
+        { id: "b_sy", typ: "zahl", label: "S<sub>y</sub>(0 |", nach: ")", soll: 7 }
+      ],
+      diagnose: v => v.b_ns === "zwei" || v.b_ns === "vier" ? "Haben Sie vielleicht die Extremstellen bestimmt? Was liefert zeros(…) – und was bedeutet eine leere Liste { }?" : null,
+      hilfen: [
+        "Nullstellen sind die x-Werte mit f(x) = 0. Den Schnittpunkt mit der y-Achse erhalten Sie, wenn Sie x = 0 einsetzen.",
+        "Am Handheld: <code>zeros(f(x),x)</code> oder <code>solve(f(x)=0,x)</code>, außerdem <code>f(0)</code>.",
+        "Lösungsschritt: zeros(f(x),x) liefert { }, also keine Nullstellen. f(0) = 7, also S<sub>y</sub>(0 | 7)."
+      ]
+    },
+    {
+      name: "c) Symmetrie",
+      text: "Untersuchen Sie den Graphen von f auf Symmetrie zur y-Achse.",
+      felder: [{ id: "c_sym", typ: "wahl", label: "Der Graph von f ist", optionen: ["bitte wählen", "achsensymmetrisch zur y-Achse", "punktsymmetrisch zum Ursprung", "weder noch"], soll: "achsensymmetrisch zur y-Achse" }],
+      diagnose: v => v.c_sym === "punktsymmetrisch zum Ursprung" ? "Bei Punktsymmetrie müsste f(−x) = −f(x) gelten. Prüfen Sie mit solve(f(x)=-f(-x),x)." : null,
+      hilfen: [
+        "Achsensymmetrie zur y-Achse liegt vor, wenn f(−x) = f(x) für alle x gilt.",
+        "Am Handheld: <code>solve(f(x)=f(-x),x)</code>. Die Antwort „true“ bedeutet: Die Gleichung gilt für alle x.",
+        "Lösungsschritt: solve(f(x)=f(−x),x) ergibt true, der Graph ist achsensymmetrisch zur y-Achse."
+      ]
+    },
+    {
+      name: "d) Grenzwert im Unendlichen",
+      text: "Berechnen Sie den Grenzwert von f im Unendlichen.",
+      felder: [{ id: "d_gw", typ: "wahl", label: "lim<sub>x→∞</sub> f(x) =", optionen: ["bitte wählen", "∞", "−∞", "0", "7"], soll: "∞" }],
+      diagnose: v => v.d_gw === "7" ? "7 ist der Funktionswert an der Stelle 0. Gefragt ist, was für sehr große x passiert." : null,
+      hilfen: [
+        "Für große x bestimmt der Summand mit der höchsten Potenz das Verhalten.",
+        "Am Handheld: <code>limit(f(x),x,∞)</code>. Das Zeichen ∞ finden Sie auf dem Tastenfeld.",
+        "Lösungsschritt: limit(f(x),x,∞) = ∞."
+      ]
+    },
+    {
+      name: "e) Funktionswert 38031",
+      text: "Berechnen Sie die x-Werte, an denen f den Funktionswert 38031 annimmt.",
+      felder: [
+        { id: "e_x1", typ: "zahl", label: "x<sub>1</sub> =", soll: -14, gruppe: "e" },
+        { id: "e_x2", typ: "zahl", label: "x<sub>2</sub> =", soll: 14, gruppe: "e" }
+      ],
+      diagnose: (v, w) => (Math.abs(Math.abs(w.e_x1) - 14) < 1e-6) !== (Math.abs(Math.abs(w.e_x2) - 14) < 1e-6) || w.e_x1 === w.e_x2 ? "Ein Wert stimmt schon. Denken Sie an die Symmetrie: Es gibt zwei x-Werte." : null,
+      hilfen: [
+        "Gesucht sind alle x mit f(x) = 38031.",
+        "Am Handheld: <code>solve(f(x)=38031,x)</code>.",
+        "Lösungsschritt: x = −14 oder x = 14."
+      ]
+    },
+    {
+      name: "f) Extrempunkte",
+      text: "Bestimmen Sie die Koordinaten der Extrempunkte (i) direkt mit Befehlen und (iii) mithilfe der Ableitungen.",
+      felder: [
+        { id: "f_hop", typ: "paar", label: "Hochpunkt HOP", soll: [0, 7] },
+        { id: "f_t1", typ: "paar", label: "Tiefpunkt TIP<sub>1</sub>", soll: [-1, 6], gruppe: "tip" },
+        { id: "f_t2", typ: "paar", label: "Tiefpunkt TIP<sub>2</sub>", soll: [1, 6], gruppe: "tip" }
+      ],
+      diagnose: (v, w) => w.f_hop_y === 6 || w.f_t1_y === 7 ? "Hoch- und Tiefpunkte scheinen vertauscht. Prüfen Sie mit f''(…): Ist der Wert positiv, liegt ein Tiefpunkt vor." : null,
+      hilfen: [
+        "Die notwendige Bedingung ist f′(x) = 0, die hinreichende ein Vorzeichen von f″ ungleich 0.",
+        "Direkt: <code>fMin(f(x),x)</code> bzw. <code>fMax(f(x),x)</code>. Über die Ableitungen: <code>solve(f'(x)=0,x)</code>, dann <code>f''(-1)</code>, <code>f''(0)</code>, <code>f''(1)</code> und die Funktionswerte wie <code>f(-1)</code>.",
+        "Lösungsschritt: f′(x) = 0 für x = −1, 0, 1. f″(−1) = 8 > 0, f″(0) = −4 < 0, f″(1) = 8 > 0. Also TIP<sub>1</sub>(−1 | 6), HOP(0 | 7), TIP<sub>2</sub>(1 | 6)."
+      ]
+    },
+    {
+      name: "f) Wendepunkte",
+      text: "Bestimmen Sie die Koordinaten der Wendepunkte. Exakte Werte oder auf zwei Nachkommastellen gerundet.",
+      felder: [
+        { id: "f_w1", typ: "paar", label: "WP<sub>1</sub>", soll: [-Math.sqrt(3) / 3, 58 / 9], tol: 0.006, gruppe: "wp" },
+        { id: "f_w2", typ: "paar", label: "WP<sub>2</sub>", soll: [Math.sqrt(3) / 3, 58 / 9], tol: 0.006, gruppe: "wp" }
+      ],
+      diagnose: (v, w) => [w.f_w1_x, w.f_w2_x].some(x => Math.abs(Math.abs(x) - 0.6) < 0.01) ? "Fast! 0,6 ist zu grob gerundet. Geben Sie √3/3 an oder runden Sie auf zwei Nachkommastellen." : null,
+      hilfen: [
+        "Wendestellen sind Nullstellen von f″ mit Vorzeichenwechsel bzw. f‴ ≠ 0.",
+        "Am Handheld: <code>solve(f''(x)=0,x)</code>, danach <code>f'''(√3/3)</code> und <code>f(√3/3)</code>. Mit der Taste ≈ erhalten Sie Dezimalwerte.",
+        "Lösungsschritt: x = ±√3/3, f‴ ist dort ungleich 0, f(±√3/3) = 58/9. Also WP<sub>1</sub>(−√3/3 | 58/9) und WP<sub>2</sub>(√3/3 | 58/9)."
+      ]
+    },
+    {
+      name: "g) Monotonie und Krümmung",
+      text: "Bestimmen Sie zum Graphen von f (i) das Monotonieverhalten und (ii) das Krümmungsverhalten.",
+      felder: [
+        { id: "g_mon", typ: "wahl", label: "G<sub>f</sub> ist streng monoton fallend für", optionen: ["bitte wählen", "x < −1 und 0 < x < 1", "−1 < x < 0 und x > 1", "x < 0", "−1 < x < 1"], soll: "x < −1 und 0 < x < 1" },
+        { id: "g_kr", typ: "wahl", label: "G<sub>f</sub> ist rechtsgekrümmt für", optionen: ["bitte wählen", "−√3/3 < x < √3/3", "x < −√3/3 und x > √3/3", "x < 0", "−1 < x < 1"], soll: "−√3/3 < x < √3/3" }
+      ],
+      diagnose: v => v.g_mon === "−1 < x < 0 und x > 1" ? "Dort ist f′(x) > 0, der Graph steigt also." : (v.g_kr === "x < −√3/3 und x > √3/3" ? "Dort ist f″(x) > 0, der Graph ist also linksgekrümmt." : null),
+      hilfen: [
+        "Das Monotonieverhalten hängt vom Vorzeichen von f′ ab, das Krümmungsverhalten vom Vorzeichen von f″.",
+        "Am Handheld lassen sich Ungleichungen lösen: <code>solve(f'(x)<0,x)</code> und <code>solve(f''(x)<0,x)</code>.",
+        "Lösungsschritt: f′(x) < 0 für x < −1 oder 0 < x < 1. f″(x) < 0 für −√3/3 < x < √3/3."
+      ]
+    },
+    {
+      name: "h) Schnittpunkte von G<sub>f</sub> und G<sub>f′</sub>",
+      text: "Geben Sie die Koordinaten der Schnittpunkte des Graphen von f und des Graphen der Ableitungsfunktion an. Runden Sie auf eine Nachkommastelle.",
+      felder: [
+        { id: "h_s1", typ: "paar", label: "S<sub>1</sub>", soll: [1.5, 7.6], tol: 0.051, gruppe: "h" },
+        { id: "h_s2", typ: "paar", label: "S<sub>2</sub>", soll: [4.2, 269.7], tol: 0.051, gruppe: "h" }
+      ],
+      diagnose: () => null,
+      hilfen: [
+        "Gesucht sind die x-Werte mit f(x) = f′(x) und die zugehörigen Funktionswerte.",
+        "Am Handheld: <code>solve(f(x)=f'(x),x)</code>, danach die Funktionswerte, z. B. <code>f(1.50403)</code>.",
+        "Lösungsschritt: S<sub>1</sub>(1,5 | 7,6) und S<sub>2</sub>(4,2 | 269,7)."
+      ]
+    },
+    {
+      name: "i) Tangente in A(−0,5 | f(−0,5))",
+      text: "Geben Sie die Gleichung der Tangente an den Graphen von f im Punkt A(−0,5 | f(−0,5)) an. Die Erklärung der Rechenschritte geben Sie in der KI-Aufgabe im Kurs ab.",
+      felder: [
+        { id: "i_m", typ: "zahl", label: "y =", soll: 1.5, nach: "· x +" },
+        { id: "i_t", typ: "zahl", label: "", soll: 117 / 16, tol: 0.006 }
+      ],
+      diagnose: (v, w) => Math.abs(w.i_m + 1.5) < 1e-6 ? "Prüfen Sie das Vorzeichen der Steigung: f'(-0.5)." : (Math.abs(w.i_t - 6.5625) < 0.01 ? "6,5625 ist f(−0,5), also die y-Koordinate von A, nicht der y-Achsenabschnitt." : null),
+      hilfen: [
+        "Die Steigung der Tangente ist die Ableitung an der Stelle −0,5. Den y-Achsenabschnitt erhalten Sie durch Einsetzen von A in y = m · x + t.",
+        "Am Handheld: <code>tangentLine(f(x),x,-1/2)</code>. Oder schrittweise <code>f'(-1/2)</code> und <code>f(-1/2)</code>.",
+        "Lösungsschritt: y = 3/2 · x + 117/16."
+      ]
+    },
+    {
+      name: "j)* Tangenten durch P(4 | 4)",
+      text: "Im Intervall [0; 1] gibt es zwei Punkte auf G<sub>f</sub>, deren Tangenten durch P(4 | 4) verlaufen. Bestimmen Sie die Koordinaten dieser Punkte, runden Sie auf eine Nachkommastelle.",
+      felder: [
+        { id: "j_p1", typ: "paar", label: "P<sub>1</sub>", soll: [0.2, 6.9], tol: 0.051, gruppe: "j" },
+        { id: "j_p2", typ: "paar", label: "P<sub>2</sub>", soll: [0.9, 6.0], tol: 0.051, gruppe: "j" }
+      ],
+      diagnose: (v, w) => [w.j_p1_x, w.j_p2_x].some(x => x < 0 || x > 1) ? "Die Gleichung hat vier Lösungen, aber nur zwei liegen in [0; 1]." : null,
+      hilfen: [
+        "Stellen Sie die Tangente an einer allgemeinen Stelle a auf und fordern Sie, dass P(4 | 4) auf ihr liegt.",
+        "Am Handheld mit dem Bedingungsoperator |: <code>solve(tangentLine(f(x),x,a)=4,a)|x=4 and 0≤a≤1</code>.",
+        "Lösungsschritt: a ≈ 0,2 und a ≈ 0,9. Also P<sub>1</sub>(0,2 | 6,9) und P<sub>2</sub>(0,9 | 6,0)."
+      ]
+    }
+  ]
+};
+/* ===================== ENDE LEHRKRAFT-BEREICH ===================== */
+
+const $ = id => document.getElementById(id);
+const S = AUFGABE.schritte;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let aktiv = 0, hilfenGenutzt = 0;
+const erledigt = S.map(() => false), versucht = S.map(() => false), stufe = S.map(() => 0);
+const verlauf = [];          // {ein, aus, fehler}
+let py = null, tiEval = null, tiCheck = null, tiDefs = null, tiSamples = null;
+
+$("titel").textContent = AUFGABE.titel;
+$("kurs").textContent = AUFGABE.kurs;
+$("aufgabentext").innerHTML = AUFGABE.text;
+if (AUFGABE.kiTutor) { $("tutor-link").href = AUFGABE.kiTutor; $("tutor-link").hidden = false; }
+
+/* ---------- Werte lesen ---------- */
+function wert(s) {
+  s = String(s || "").trim().toLowerCase().replace(/,/g, ".").replace(/[−–]/g, "-").replace(/[·×]/g, "*")
+    .replace(/sqrt|wurzel/g, "√").replace(/pi|π/g, "π").replace(/\s+/g, "");
+  if (!s) return NaN;
+  let i = 0; const peek = () => s[i];
+  function ausdruck() { let v = term(); while (peek() === "+" || peek() === "-") { const o = s[i++]; const r = term(); v = o === "+" ? v + r : v - r; } return v; }
+  function term() { let v = potenz(); for (;;) { if (peek() === "*" || peek() === "/") { const o = s[i++]; const r = potenz(); v = o === "*" ? v * r : v / r; } else if (peek() === "√" || peek() === "(" || peek() === "π") v *= potenz(); else return v; } }
+  function potenz() { let b = vorz(); if (peek() === "^") { i++; return Math.pow(b, vorz()); } return b; }
+  function vorz() { if (peek() === "-") { i++; return -vorz(); } if (peek() === "+") { i++; return vorz(); } return atom(); }
+  function atom() { const c = peek(); if (c === "√") { i++; return Math.sqrt(vorz()); } if (c === "π") { i++; return Math.PI; } if (c === "(") { i++; const v = ausdruck(); if (peek() !== ")") throw 0; i++; return v; } const m = s.slice(i).match(/^\d*\.?\d+/); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); }
+  try { const v = ausdruck(); return i === s.length && isFinite(v) ? v : NaN; } catch (e) { return NaN; }
+}
+
+/* ---------- Prüfwerkzeuge für den Rechner ---------- */
+const R = {
+  existiert: n => !!tiDefs && n in JSON.parse(tiDefs()),
+  funktionStimmt: (n, punkte) => !!tiCheck && tiCheck(n, JSON.stringify(punkte)),
+  ohneDefine: n => !R.existiert(n) && verlauf.some(e => new RegExp("^\\s*" + n + "\\s*\\(\\s*x\\s*\\)\\s*=").test(e.ein))
+};
+
+function eingaben(schritt) {
+  const v = {}, w = {};
+  schritt.felder.forEach(f => {
+    if (f.typ === "paar") ["x", "y"].forEach(k => { const el = $(f.id + "_" + k); v[f.id + "_" + k] = el ? el.value : ""; w[f.id + "_" + k] = wert(v[f.id + "_" + k]); });
+    else { const el = $(f.id); v[f.id] = el ? el.value : ""; w[f.id] = f.typ === "zahl" ? wert(v[f.id]) : NaN; }
+  });
+  return [v, w];
+}
+function bewerte(i) {
+  const s = S[i];
+  if (!s.felder.length) return { ok: !!s.rechner(R), felder: {} };
+  const [v, w] = eingaben(s), status = {};
+  const gleich = (a, b, tol) => Math.abs(a - b) <= (tol || 1e-6);
+  const istWert = (f, soll) => f.typ === "paar" ? gleich(w[f.id + "_x"], soll[0], f.tol) && gleich(w[f.id + "_y"], soll[1], f.tol)
+    : f.typ === "wahl" ? v[f.id] === soll : gleich(w[f.id], soll, f.tol);
+  const gruppen = {};
+  s.felder.forEach(f => f.gruppe ? (gruppen[f.gruppe] = gruppen[f.gruppe] || []).push(f) : (status[f.id] = istWert(f, f.soll)));
+  Object.values(gruppen).forEach(fs => { const offen = fs.map(f => f.soll); fs.forEach(f => { const k = offen.findIndex(soll => istWert(f, soll)); status[f.id] = k >= 0; if (k >= 0) offen.splice(k, 1); }); });
+  return { ok: Object.values(status).every(Boolean), felder: status, v, w };
+}
+
+/* ---------- Teilaufgaben ---------- */
+function feldHtml(f) {
+  const nach = f.nach ? `<span class="lbl">${f.nach}</span>` : "";
+  if (f.typ === "wahl") return `<div class="feld"><span class="lbl">${f.label}</span><select id="${f.id}">${f.optionen.map(o => `<option>${esc(o)}</option>`).join("")}</select></div>`;
+  if (f.typ === "paar") return `<div class="feld"><span class="lbl">${f.label} (</span><input id="${f.id}_x" inputmode="decimal" aria-label="x-Koordinate"><span class="lbl">|</span><input id="${f.id}_y" inputmode="decimal" aria-label="y-Koordinate"><span class="lbl">)</span></div>`;
+  return `<div class="feld">${f.label ? `<span class="lbl">${f.label}</span>` : ""}<input id="${f.id}" inputmode="decimal">${nach}</div>`;
+}
+const gespeichert = {};
+function zeichne() {
+  document.querySelectorAll(".koerper input,.koerper select").forEach(el => gespeichert[el.id] = el.value);
+  $("schritte").innerHTML = S.map((s, i) => `
+    <li class="${erledigt[i] ? "fertig" : ""} ${i === aktiv ? "aktiv" : ""}">
+      <button class="kopf" data-i="${i}" aria-expanded="${i === aktiv}"><span class="punkt"></span><span class="stxt">${s.name}</span></button>
+      <div class="koerper"><p class="tt">${s.text}</p>${s.felder.map(feldHtml).join("")}
+        <div class="reihe"><button class="zweit pruef" data-i="${i}">${s.felder.length ? "Prüfen" : "Am Rechner prüfen"}</button></div>
+        <div class="meldung" id="msg-${i}" aria-live="polite"></div></div>
+    </li>`).join("");
+  Object.entries(gespeichert).forEach(([id, val]) => { const el = $(id); if (el) el.value = val; });
+  const n = erledigt.filter(Boolean).length;
+  $("balken").style.width = (100 * n / S.length) + "%";
+  $("geschafft").classList.toggle("an", n === S.length);
+  if (versucht[aktiv]) markiere(aktiv);
+}
+function markiere(i) {
+  const r = bewerte(i);
+  Object.entries(r.felder).forEach(([id, ok]) => {
+    const els = S[i].felder.find(f => f.id === id).typ === "paar" ? [$(id + "_x"), $(id + "_y")] : [$(id)];
+    els.forEach(el => { if (el) { el.classList.toggle("richtig", ok); el.classList.toggle("falsch", !ok); } });
+  });
+  return r;
+}
+$("schritte").addEventListener("click", e => {
+  const kopf = e.target.closest(".kopf"), pruef = e.target.closest(".pruef");
+  if (kopf) { aktiv = +kopf.dataset.i; zeichne(); zeigeTipp(false); }
+  if (pruef) {
+    const i = +pruef.dataset.i;
+    versucht[i] = true;
+    const r = markiere(i);
+    erledigt[i] = r.ok;
+    let txt = r.ok ? "Richtig!" : (S[i].felder.length ? "Noch nicht ganz. Die orange markierten Angaben sollten Sie sich noch einmal ansehen." : "Noch nicht erfüllt. Ein Klick auf „Ich komme nicht weiter“ hilft.");
+    if (!r.ok && S[i].felder.some(f => f.typ !== "wahl") && Object.values(r.w || {}).some(Number.isNaN)) txt = "Bitte füllen Sie alle Felder aus. Erlaubt sind Zahlen und Terme wie -0,5, 117/16 oder √3/3.";
+    $("msg-" + i).textContent = txt;
+    if (r.ok) {
+      pruef.closest("li").classList.add("fertig");
+      const n = erledigt.filter(Boolean).length;
+      $("balken").style.width = (100 * n / S.length) + "%";
+      $("geschafft").classList.toggle("an", n === S.length);
+      const offen = erledigt.indexOf(false);
+      if (offen !== -1 && offen > i) setTimeout(() => { aktiv = offen; zeichne(); }, 900);
+    }
+  }
+});
+
+/* ---------- Hilfe ---------- */
+function zeigeTipp(neueStufe) {
+  const s = S[aktiv];
+  if (neueStufe && stufe[aktiv] < s.hilfen.length) { stufe[aktiv]++; hilfenGenutzt++; }
+  $("fuss").textContent = "Hilfen genutzt: " + hilfenGenutzt;
+  const k = stufe[aktiv];
+  let html = "";
+  if (erledigt[aktiv]) html = `<div class="blase tipp"><b>${s.name}</b>Diese Teilaufgabe haben Sie schon gelöst. Wählen Sie oben eine andere aus, wenn Sie dazu Hilfe brauchen.</div>`;
+  else {
+    let diag = null;
+    try { diag = s.felder.length ? (versucht[aktiv] ? s.diagnose(...eingaben(s)) : null) : s.diagnose(R); } catch (e) {}
+    if (diag) html += `<div class="blase diag"><b>Was mir an Ihrer Lösung auffällt</b>${diag}</div>`;
+    for (let j = 0; j < k; j++) { const letzte = j === s.hilfen.length - 1; html += `<div class="blase ${letzte ? "loes" : "tipp"}"><b>${letzte ? "Lösungsschritt" : "Tipp " + (j + 1)} zu ${s.name}</b>${s.hilfen[j]}</div>`; }
+    html += `<div class="stufen">${s.hilfen.map((_, j) => `<i class="${j < k ? "an" : ""}"></i>`).join("")} Hilfe ${k} von ${s.hilfen.length}</div>`;
+    if (k < s.hilfen.length) html += `<div class="reihe"><button class="zweit" id="mehr">${k === s.hilfen.length - 1 ? "Lösungsschritt zeigen" : (k === 0 ? "Tipp zeigen" : "Noch ein Tipp")}</button></div>`;
+  }
+  $("tipp").innerHTML = html;
+  const m = $("mehr"); if (m) m.addEventListener("click", () => zeigeTipp(true));
+}
+$("hilfe-btn").addEventListener("click", () => {
+  if (erledigt[aktiv]) { const n = erledigt.indexOf(false); if (n !== -1) { aktiv = n; zeichne(); } }
+  zeigeTipp(stufe[aktiv] === 0);
+});
+
+/* ---------- Stand für den KI-Tutor ---------- */
+function standText() {
+  const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+  const zeilen = S.map((s, i) => { const [v] = eingaben(s); const werte = Object.values(v).filter(x => x && x !== "bitte wählen").join("; "); return `${erledigt[i] ? "[gelöst]" : "[offen] "} ${plain(s.name)}${werte ? " – meine Eingaben: " + werte : ""}`; }).join("\n");
+  const rechnung = verlauf.length ? verlauf.slice(-15).map(e => `> ${e.ein}   →   ${e.aus}`).join("\n") : "(noch nichts eingegeben)";
+  return `Hallo! Ich bearbeite die Aufgabe „${AUFGABE.titel}“ mit f(x) = x⁴ − 2x² + 7 am CAS-Handheld (Simulation, Befehle wie solve, zeros, d, limit, tangentLine).\n\nAktuell bin ich bei: ${plain(S[aktiv].name)} – ${plain(S[aktiv].text)}\n\nMein Stand:\n${zeilen}\n\nMeine letzten Eingaben am Rechner:\n${rechnung}\n\nHilfen genutzt: ${hilfenGenutzt}\n\nMeine Frage: `;
+}
+$("stand-btn").addEventListener("click", async () => {
+  const t = standText(), ta = $("stand-txt"); ta.value = t;
+  try { await navigator.clipboard.writeText(t); ta.hidden = true; $("stand-msg").textContent = "Kopiert! Öffnen Sie den KI-Tutor (Link unten), fügen Sie den Text ein und schreiben Sie Ihre Frage ans Ende."; }
+  catch (e) { ta.hidden = false; ta.focus(); ta.select(); $("stand-msg").textContent = "Markieren Sie den Text (Strg/Cmd + A), kopieren Sie ihn (Strg/Cmd + C) und fügen Sie ihn im KI-Tutor ein."; }
+});
+
+/* ===================== Der Rechner ===================== */
+const TASTEN = [
+  ["Define ", "cmd"], ["solve(", "cmd"], ["zeros(", "cmd"], ["nSolve(", "cmd"], ["d(", "cmd"], ["limit(", "cmd"],
+  ["tangentLine(", "cmd"], ["fMax(", "cmd"], ["fMin(", "cmd"], ["f(x)", "mono"], ["|", "mono"], ["∞", "mono"],
+  ["x", "mono"], ["a", "mono"], ["^", "mono"], ["√(", "mono"], ["(", "mono"], [")", "mono"],
+  ["=", "mono"], ["<", "mono"], ["≤", "mono"], [",", "mono"], ["'", "mono"], ["⌫", "mono"],
+  ["≈", "mono"], ["ans", "mono"], ["löschen", ""], ["and", ""], ["enter", "enter"]
+];
+const eingabe = $("eingabe");
+$("tasten").innerHTML = TASTEN.map(([t, k]) => `<button class="${k}" data-t="${esc(t)}">${esc(t === "enter" ? "enter ↵" : t.trim())}</button>`).join("");
+function einfuegen(t) {
+  const a = eingabe.selectionStart ?? eingabe.value.length, b = eingabe.selectionEnd ?? a;
+  eingabe.value = eingabe.value.slice(0, a) + t + eingabe.value.slice(b);
+  eingabe.focus(); eingabe.setSelectionRange(a + t.length, a + t.length);
+}
+$("tasten").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const t = b.dataset.t;
+  if (t === "enter") return rechne(false);
+  if (t === "≈") return rechne(true);
+  if (t === "⌫") { const a = eingabe.selectionStart; if (a > 0) { eingabe.value = eingabe.value.slice(0, a - 1) + eingabe.value.slice(a); eingabe.setSelectionRange(a - 1, a - 1); } eingabe.focus(); return; }
+  if (t === "löschen") { eingabe.value = ""; eingabe.focus(); return; }
+  if (t === "and") return einfuegen(" and ");
+  einfuegen(t);
+});
+let rueck = -1;
+eingabe.addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); rechne(e.ctrlKey || e.metaKey); }
+  if (e.key === "ArrowUp" && verlauf.length) { e.preventDefault(); rueck = rueck < 0 ? verlauf.length - 1 : Math.max(0, rueck - 1); eingabe.value = verlauf[rueck].ein; }
+  if (e.key === "ArrowDown" && rueck >= 0) { e.preventDefault(); rueck = Math.min(verlauf.length - 1, rueck + 1); eingabe.value = verlauf[rueck].ein; }
+});
+$("verlauf").addEventListener("click", e => { const el = e.target.closest(".eintrag"); if (el) { eingabe.value = verlauf[+el.dataset.i].ein; eingabe.focus(); } });
+
+function rechne(naeherung) {
+  const zeile = eingabe.value.trim();
+  if (!zeile || !tiEval) return;
+  let r;
+  try { r = JSON.parse(tiEval(zeile, naeherung)); } catch (e) { r = { ok: false, out: "Fehler" }; }
+  verlauf.push({ ein: zeile, aus: r.out, fehler: !r.ok });
+  rueck = -1;
+  eingabe.value = "";
+  zeichneVerlauf();
+  nachRechnung();
+}
+function zeichneVerlauf() {
+  $("verlauf").innerHTML = verlauf.map((e, i) => `<div class="eintrag" data-i="${i}" title="Zum Bearbeiten in die Eingabezeile holen"><div class="ein">${esc(e.ein)}</div><div class="aus ${e.fehler ? "fehler" : ""}">${esc(e.aus)}</div></div>`).join("");
+  $("verlauf").scrollTop = 1e9;
+}
+function nachRechnung() {
+  S.forEach((s, i) => { if (!s.felder.length) { const ok = !!s.rechner(R); if (ok !== erledigt[i]) { erledigt[i] = ok; zeichne(); } } });
+  if ($("graph-seite").classList.contains("an")) zeichneGraph();
+}
+
+/* ---------- Reiter ---------- */
+function zeigeSeite(graph) {
+  $("rechner-seite").classList.toggle("an", !graph); $("graph-seite").classList.toggle("an", graph);
+  $("tab-rechner").setAttribute("aria-selected", String(!graph)); $("tab-graph").setAttribute("aria-selected", String(graph));
+  if (graph) zeichneGraph(); else eingabe.focus();
+}
+$("tab-rechner").addEventListener("click", () => zeigeSeite(false));
+$("tab-graph").addEventListener("click", () => zeigeSeite(true));
+
+/* ---------- Graphen ---------- */
+const STD = { x0: -3, x1: 3, y0: -2, y1: 12 };
+let fenster = { ...STD };
+const FARBEN = ["#1f5fa8", "#c2410c", "#15803d", "#7c3aed"];
+function zeichneGraph() {
+  const c = $("graph"), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = r.width, H = r.height, { x0, x1, y0, y1 } = fenster;
+  const X = x => (x - x0) / (x1 - x0) * W, Y = y => H - (y - y0) / (y1 - y0) * H;
+  g.clearRect(0, 0, W, H);
+  const schritt = (a, b) => { const r = (b - a) / 8, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 5, 10].map(k => k * p).find(k => k >= r); };
+  const sx = schritt(x0, x1), sy = schritt(y0, y1);
+  g.strokeStyle = "#e7ebef"; g.lineWidth = 1; g.font = "10px Roboto Mono, monospace"; g.fillStyle = "#7a838c";
+  for (let x = Math.ceil(x0 / sx) * sx; x <= x1; x += sx) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), H); g.stroke(); if (Math.abs(x) > 1e-9) g.fillText(+x.toFixed(6), X(x) + 2, Math.min(H - 3, Math.max(10, Y(0) + 11))); }
+  for (let y = Math.ceil(y0 / sy) * sy; y <= y1; y += sy) { g.beginPath(); g.moveTo(0, Y(y)); g.lineTo(W, Y(y)); g.stroke(); if (Math.abs(y) > 1e-9) g.fillText(+y.toFixed(6), Math.min(W - 24, Math.max(2, X(0) + 3)), Y(y) - 2); }
+  g.strokeStyle = "#556"; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(W, Y(0)); g.moveTo(X(0), 0); g.lineTo(X(0), H); g.stroke();
+  const defs = tiDefs ? JSON.parse(tiDefs()) : {};
+  const namen = Object.keys(defs);
+  $("graph-legende").innerHTML = namen.length ? namen.map((n, i) => `<span style="color:${FARBEN[i % 4]}">${esc(n)}(x)=${esc(defs[n])}</span>`).join("<br>") : "Noch keine Funktion definiert (Define …)";
+  if (!namen.length || !tiSamples) return;
+  const n = Math.max(200, Math.round(W)), daten = JSON.parse(tiSamples(x0, x1, n));
+  namen.forEach((name, k) => {
+    const ys = daten[name] || []; g.strokeStyle = FARBEN[k % 4]; g.lineWidth = 2; g.beginPath(); let an = false;
+    ys.forEach((y, i) => { const px = i / n * W; if (y === null || Math.abs(Y(y)) > 4 * H) { an = false; return; } an ? g.lineTo(px, Y(y)) : g.moveTo(px, Y(y)); an = true; });
+    g.stroke();
+  });
+}
+function zoom(f) { const cx = (fenster.x0 + fenster.x1) / 2, cy = (fenster.y0 + fenster.y1) / 2, hx = (fenster.x1 - fenster.x0) / 2 * f, hy = (fenster.y1 - fenster.y0) / 2 * f; fenster = { x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy }; zeichneGraph(); }
+$("zoom-ein").addEventListener("click", () => zoom(0.6));
+$("zoom-aus").addEventListener("click", () => zoom(1 / 0.6));
+$("zoom-reset").addEventListener("click", () => { fenster = { ...STD }; zeichneGraph(); });
+{ let zug = null; const c = $("graph");
+  c.addEventListener("pointerdown", e => { zug = { x: e.clientX, y: e.clientY, f: { ...fenster } }; c.setPointerCapture(e.pointerId); c.style.cursor = "grabbing"; });
+  c.addEventListener("pointermove", e => { if (!zug) return; const r = c.getBoundingClientRect(); const dx = (e.clientX - zug.x) / r.width * (zug.f.x1 - zug.f.x0), dy = (e.clientY - zug.y) / r.height * (zug.f.y1 - zug.f.y0); fenster = { x0: zug.f.x0 - dx, x1: zug.f.x1 - dx, y0: zug.f.y0 + dy, y1: zug.f.y1 + dy }; zeichneGraph(); });
+  c.addEventListener("pointerup", () => { zug = null; c.style.cursor = "grab"; });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => $("graph-seite").classList.contains("an") && zeichneGraph(), 150); });
+}
+
+/* ---------- Rechenkern starten (SymPy über Pyodide) ---------- */
+async function starte() {
+  try {
+    await new Promise((ok, fehler) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"; s.onload = ok; s.onerror = fehler; document.head.appendChild(s); });
+    py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
+    await py.loadPackage("sympy");
+    py.runPython(document.getElementById("cas-kern").textContent);
+    tiEval = py.globals.get("ti_eval"); tiCheck = py.globals.get("ti_check"); tiDefs = py.globals.get("ti_defs"); tiSamples = py.globals.get("ti_samples");
+    $("laden").remove();
+  } catch (e) {
+    $("laden").textContent = "Der Rechner konnte nicht gestartet werden. Besteht eine Internetverbindung?";
+  }
+}
+zeichne();
+starte();
+}
+</script>
+</body>
+</html>
